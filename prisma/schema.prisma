@@ -1,0 +1,127 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  clerkId       String    @unique
+  email         String    @unique
+  name          String?
+  avatar        String?
+  role          Role      @default(USER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  resumes       Resume[]
+  analyses      Analysis[]
+  coverLetters  CoverLetter[]
+  interviews    Interview[]
+  notifications Notification[]
+  settings      UserSettings?
+
+  @@map("users")
+}
+
+model Resume {
+  id          String   @id @default(cuid())
+  userId      String
+  fileName    String
+  fileUrl     String?
+  rawText     String
+  parsedData  Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  analyses    Analysis[]
+
+  @@map("resumes")
+}
+
+model Analysis {
+  id              String   @id @default(cuid())
+  resumeId        String
+  userId          String
+  overallScore    Float
+  categoryScores  Json
+  aiAnalysis      Json
+  missingKeywords String[]
+  missingSkills   String[]
+  suggestions     String[]
+  jobDescription  String?
+  matchResult     Json?
+  createdAt       DateTime @default(now())
+
+  resume          Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("analyses")
+}
+
+model CoverLetter {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  content   String
+  jobTitle  String
+  company   String
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("cover_letters")
+}
+
+model Interview {
+  id         String   @id @default(cuid())
+  userId     String
+  type       String
+  questions  Json
+  score      Float?
+  feedback   String?
+  createdAt  DateTime @default(now())
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("interviews")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+model UserSettings {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  theme             String   @default("system")
+  language          String   @default("en")
+  emailNotifications Boolean @default(true)
+  profileVisibility String   @default("public")
+  openaiKey         String?
+  geminiKey         String?
+
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}
+
+enum Role {
+  USER
+  RECRUITER
+  ADMIN
+}
