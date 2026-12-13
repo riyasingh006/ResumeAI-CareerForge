@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import ThemeProvider from "@/components/layout/theme-provider";
+import SessionProvider from "@/components/shared/session-provider";
+import ResuMateChat from "@/components/resumate/resumate-chat";
 import { Toaster } from "sonner";
 import "./globals.css";
 
@@ -63,7 +65,10 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col font-sans">
         <ThemeProvider>
-          {children}
+          <SessionProvider>
+              {children}
+          </SessionProvider>
+          <ResuMateChat />
           <Toaster
             position="top-right"
             richColors

@@ -1,73 +1,68 @@
 "use client"
 
 import { useState } from "react"
-import { motion } from "framer-motion"
-import { Plus, Minus } from "lucide-react"
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion"
+import { motion, AnimatePresence } from "framer-motion"
 
-const faqs = [
+const faqData = [
   {
-    question: "How does AI resume analysis work?",
-    answer:
-      "Our AI engine uses advanced natural language processing models trained on millions of successful resumes and job descriptions. It analyzes your resume's content, formatting, keyword density, ATS compatibility, and overall impact.",
+    q: "How does the ATS score work?",
+    a: "ResumeAI scans your resume against Applicant Tracking System (ATS) standards, checking formatting, keywords, readability, and section structure. It then provides actionable suggestions to improve your ATS compatibility and increase your chances of getting shortlisted.",
   },
   {
-    question: "What file formats are supported?",
-    answer:
-      "We support PDF (.pdf), Microsoft Word (.docx), and plain text (.txt) formats. PDF is recommended for the best analysis as it preserves formatting.",
+    q: "Is my resume data secure?",
+    a: "Yes. Your resume is encrypted during upload and processing. ResumeAI never shares your personal information or documents with third parties.",
   },
   {
-    question: "Is my data secure?",
-    answer:
-      "Absolutely. All resumes are encrypted both in transit (TLS 1.3) and at rest (AES-256). We are SOC 2 Type II compliant and GDPR compliant. Your data is never shared with third parties.",
+    q: "Can I edit my resume after generating it?",
+    a: "Absolutely. You can edit your resume anytime, regenerate sections, update your information, and download the latest version whenever needed.",
   },
   {
-    question: "What is an ATS score?",
-    answer:
-      "An ATS score measures how well your resume will perform when submitted to automated screening systems used by employers. Our engine has been validated against all major ATS platforms at 95%+ accuracy.",
+    q: "What file formats are supported?",
+    a: "ResumeAI supports PDF and DOCX uploads. You can export your finished resume as a professional PDF.",
   },
   {
-    question: "Is the free plan really free?",
-    answer:
-      "Yes! Our free plan gives you 1 resume analysis per month, basic ATS scoring, and limited access to our AI-powered suggestions. No credit card required to sign up.",
+    q: "Can ResumeAI improve my ATS score?",
+    a: "Yes. Our AI recommends stronger keywords, better formatting, improved section organization, and optimized content to maximize ATS compatibility.",
   },
   {
-    question: "How does interview prep work?",
-    answer:
-      "Our interview prep feature uses AI to generate personalized interview questions based on your resume, target role, and industry. It provides suggested answers, evaluates your responses, and gives feedback.",
+    q: "Can I generate cover letters?",
+    a: "Yes. Pro users can instantly generate personalized cover letters tailored to specific job descriptions.",
   },
   {
-    question: "Can I match with job descriptions?",
-    answer:
-      "Yes! Our Smart Job Matching feature lets you paste a job description and we'll analyze how well your resume matches that specific role. We identify missing keywords and suggest improvements.",
+    q: "Is there a free plan available?",
+    a: "Yes. The Free plan includes up to 5 resume analyses every month along with basic ATS analysis and resume improvement suggestions.",
   },
   {
-    question: "What AI models power this?",
-    answer:
-      "ResumeAI is powered by a combination of state-of-the-art large language models including GPT-4 and our own fine-tuned models specifically trained on resume analysis and career coaching data.",
+    q: "Can I cancel my subscription anytime?",
+    a: "Yes. You can upgrade, downgrade, or cancel your subscription whenever you want without hidden charges.",
   },
   {
-    question: "How do I cancel my subscription?",
-    answer:
-      "You can cancel your subscription at any time from your account settings with no cancellation fees. Your features will remain active until the end of your current billing period.",
+    q: "How accurate is the AI resume analysis?",
+    a: "ResumeAI uses advanced AI models trained on modern hiring practices and ATS systems to deliver highly accurate resume evaluations and improvement suggestions.",
   },
   {
-    question: "Can I export my resume?",
-    answer:
-      "Yes, you can export your optimized resume in PDF format directly from the dashboard. Pro users also get access to additional export formats and premium templates.",
+    q: "Do you support international resumes?",
+    a: "Yes. ResumeAI works for resumes used in multiple countries and supports international formatting standards.",
+  },
+  {
+    q: "Will my resume be stored permanently?",
+    a: "No. You remain in control of your documents, and you can delete your resumes from your account whenever you choose.",
+  },
+  {
+    q: "Can I download my resume unlimited times?",
+    a: "Yes. Depending on your selected plan, you can download your optimized resume whenever you need without recreating it.",
   },
 ]
 
 export default function FAQ() {
-  const [openValue, setOpenValue] = useState<string>("")
+  const [openIndex, setOpenIndex] = useState<number | null>(0)
+
+  const toggle = (index: number) => {
+    setOpenIndex(openIndex === index ? null : index)
+  }
 
   return (
-    <section className="relative overflow-hidden py-24 sm:py-32">
+    <section id="faqs" className="relative overflow-hidden py-24 sm:py-32">
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-gray-50/50 via-white to-gray-50/50 dark:from-gray-950 dark:via-gray-900/50 dark:to-gray-950" />
 
       <div className="mx-auto max-w-3xl px-6 lg:px-8">
@@ -82,13 +77,13 @@ export default function FAQ() {
             FAQ
           </span>
           <h2 className="mt-5 text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl lg:text-5xl">
-            Frequently Asked{" "}
-            <span className="bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent dark:from-violet-400 dark:to-indigo-400">
-              Questions
+            Frequently{" "}
+            <span className="bg-gradient-to-r from-violet-600 via-purple-600 to-blue-600 bg-clip-text text-transparent dark:from-violet-400 dark:via-purple-400 dark:to-blue-400">
+              Asked Questions
             </span>
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-gray-600 dark:text-gray-400">
-            Everything you need to know about ResumeAI.
+            Everything you need to know about ResumeAI, AI resume analysis, ATS optimization, pricing, and account management.
           </p>
         </motion.div>
 
@@ -97,42 +92,49 @@ export default function FAQ() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.15, duration: 0.5 }}
-          className="mt-12"
+          className="mt-12 flex flex-col gap-[18px]"
         >
-          <Accordion
-            type="single"
-            collapsible
-            value={openValue}
-            onValueChange={setOpenValue}
-            className="space-y-3"
-          >
-            {faqs.map((faq, index) => {
-              const isOpen = openValue === `faq-${index}`
-              return (
-                <AccordionItem
-                  key={index}
-                  value={`faq-${index}`}
-                  className="overflow-hidden rounded-xl border border-gray-200/80 bg-white/80 px-5 backdrop-blur-sm transition-colors hover:bg-white dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.06]"
-                >
-                  <AccordionTrigger className="py-4 text-left text-sm font-semibold text-gray-900 hover:no-underline dark:text-white [&[data-state=open]>svg]:text-violet-500 [&_svg:last-child]:hidden">
-                    <span className="flex items-center gap-3">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-gray-200 bg-gray-50 dark:border-white/20 dark:bg-white/10">
-                        {isOpen ? (
-                          <Minus className="h-3.5 w-3.5 text-violet-500" />
-                        ) : (
-                          <Plus className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400" />
-                        )}
-                      </span>
-                      {faq.question}
+          {faqData.map((faq, index) => {
+            const isOpen = openIndex === index
+            return (
+              <motion.div
+                key={index}
+                layout
+                className={`overflow-hidden rounded-xl border transition-all duration-300 ${
+                  isOpen
+                    ? "border-violet-500/30 bg-white shadow-lg shadow-violet-500/5 dark:border-violet-500/20 dark:bg-white/[0.03] dark:shadow-violet-500/10"
+                    : "border-gray-200/80 bg-white/80 hover:bg-white dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.06]"
+                }`}
+                style={{ cursor: "pointer" }}
+                onClick={() => toggle(index)}
+              >
+                <div className="flex items-center justify-between px-6 py-6">
+                  <span className="text-[18px] font-bold text-gray-900 dark:text-white">
+                    {faq.q}
+                  </span>
+                  <span className="ml-4 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors duration-300">
+                    <span className={`text-xl font-light transition-colors duration-300 ${isOpen ? "text-violet-500" : "text-gray-400 dark:text-gray-500"}`}>
+                      {isOpen ? "\u2212" : "+"}
                     </span>
-                  </AccordionTrigger>
-                  <AccordionContent className="pl-9 pb-4 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
-                    {faq.answer}
-                  </AccordionContent>
-                </AccordionItem>
-              )
-            })}
-          </Accordion>
+                  </span>
+                </div>
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.3, ease: "easeInOut" }}
+                    >
+                      <div className="px-6 pb-6 text-[16px] leading-relaxed text-gray-500 dark:text-gray-400">
+                        {faq.a}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
+            )
+          })}
         </motion.div>
 
         <motion.div

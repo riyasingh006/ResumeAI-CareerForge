@@ -55,16 +55,6 @@ interface CandidateCardProps {
   onSchedule: (candidate: Candidate) => void
 }
 
-const statusConfig: Record<
-  Candidate["status"],
-  { label: string; variant: "default" | "success" | "destructive" | "warning" | "info" }
-> = {
-  new: { label: "New", variant: "info" },
-  shortlisted: { label: "Shortlisted", variant: "success" },
-  rejected: { label: "Rejected", variant: "destructive" },
-  interview_scheduled: { label: "Interview Scheduled", variant: "warning" },
-}
-
 export default function CandidateCard({
   candidate,
   viewMode,
@@ -81,6 +71,24 @@ export default function CandidateCard({
   const allSkills = resume.skills.flatMap((cat) =>
     cat.skills.map((s) => s.name)
   )
+
+  const getStatusLabel = (status: Candidate["status"]) => {
+    switch (status) {
+      case "new": return "New"
+      case "shortlisted": return "Shortlisted"
+      case "rejected": return "Rejected"
+      case "interview_scheduled": return "Interview Scheduled"
+    }
+  }
+
+  const getStatusVariant = (status: Candidate["status"]) => {
+    switch (status) {
+      case "new": return "info" as const
+      case "shortlisted": return "success" as const
+      case "rejected": return "destructive" as const
+      case "interview_scheduled": return "warning" as const
+    }
+  }
 
   const getInitials = (name: string) =>
     name
@@ -127,8 +135,8 @@ export default function CandidateCard({
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <h3 className="truncate font-semibold">{resume.personalInfo.name}</h3>
-                  <Badge variant={statusConfig[status].variant} className="text-[10px]">
-                    {statusConfig[status].label}
+                  <Badge variant={getStatusVariant(status)} className="text-[10px]">
+                    {getStatusLabel(status)}
                   </Badge>
                 </div>
                 <p className="text-sm text-muted-foreground">
@@ -138,13 +146,13 @@ export default function CandidateCard({
 
               <div className="hidden items-center gap-6 md:flex">
                 <div className="text-center">
-                  <p className="text-xs text-muted-foreground">ATS Score</p>
+                  <p className="text-xs text-muted-foreground">{"ATS Score"}</p>
                   <p className={cn("text-lg font-bold", getScoreColor(atsScore.overall))}>
                     {atsScore.overall}%
                   </p>
                 </div>
                 <div className="text-center">
-                  <p className="text-xs text-muted-foreground">Experience</p>
+                  <p className="text-xs text-muted-foreground">{"Experience"}</p>
                   <p className="text-sm font-medium">
                     {resume.experience.length > 0
                       ? `${resume.experience.length} role${resume.experience.length > 1 ? "s" : ""}`
@@ -152,7 +160,7 @@ export default function CandidateCard({
                   </p>
                 </div>
                 <div className="text-center">
-                  <p className="text-xs text-muted-foreground">Rating</p>
+                  <p className="text-xs text-muted-foreground">{"Rating"}</p>
                   <div className="flex items-center gap-0.5">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <Star
@@ -261,10 +269,10 @@ export default function CandidateCard({
             </div>
 
             <Badge
-              variant={statusConfig[status].variant}
+              variant={getStatusVariant(status)}
               className="mb-3 w-fit self-start text-[10px]"
             >
-              {statusConfig[status].label}
+              {getStatusLabel(status)}
             </Badge>
 
             <div className="mb-3 flex flex-wrap gap-1.5">
@@ -282,12 +290,12 @@ export default function CandidateCard({
                   {expanded ? (
                     <>
                       <ChevronUp className="mr-0.5 h-3 w-3" />
-                      Less
+                      {"Less"}
                     </>
                   ) : (
                     <>
                       <ChevronDown className="mr-0.5 h-3 w-3" />
-                      +{allSkills.length - 5} more
+                      {`+${allSkills.length - 5} more`}
                     </>
                   )}
                 </Badge>
@@ -334,7 +342,7 @@ export default function CandidateCard({
               <Button variant="outline" size="sm" className="flex-1" asChild>
                 <Link href={`/analysis?id=${resume.id}`}>
                   <Eye className="h-3.5 w-3.5" />
-                  View
+                  {"View"}
                 </Link>
               </Button>
               <Button
@@ -345,7 +353,7 @@ export default function CandidateCard({
                 disabled={status === "shortlisted"}
               >
                 <Star className="h-3.5 w-3.5" />
-                Shortlist
+                {"Shortlist"}
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -360,14 +368,14 @@ export default function CandidateCard({
                     disabled={status === "rejected"}
                   >
                     <XCircle className="mr-2 h-4 w-4" />
-                    Reject
+                    {"Reject"}
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => setScheduleDialogOpen(true)}
                     disabled={status === "interview_scheduled"}
                   >
                     <Calendar className="mr-2 h-4 w-4" />
-                    Schedule Interview
+                    {"Schedule Interview"}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -413,14 +421,14 @@ function ScheduleDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Schedule Interview</DialogTitle>
+          <DialogTitle>{"Schedule Interview"}</DialogTitle>
           <DialogDescription>
-            Set an interview date and time for {candidateName}.
+            {`Set an interview date and time for ${candidateName}`}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-2">
           <div className="space-y-2">
-            <Label htmlFor="date">Date</Label>
+            <Label htmlFor="date">{"Date"}</Label>
             <Input
               id="date"
               type="date"
@@ -430,7 +438,7 @@ function ScheduleDialog({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="time">Time</Label>
+            <Label htmlFor="time">{"Time"}</Label>
             <Input
               id="time"
               type="time"
@@ -441,14 +449,14 @@ function ScheduleDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {"Cancel"}
           </Button>
           <Button
             onClick={onConfirm}
             disabled={!interviewDate || !interviewTime}
           >
             <Calendar className="mr-2 h-4 w-4" />
-            Schedule
+            {"Schedule"}
           </Button>
         </DialogFooter>
       </DialogContent>

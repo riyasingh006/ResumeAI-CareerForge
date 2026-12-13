@@ -37,8 +37,8 @@ export async function POST(request: NextRequest) {
       category && VALID_CATEGORIES.includes(category) ? category : "technical"
 
     const questionCount = typeof count === "number"
-      ? Math.min(Math.max(Math.floor(count), 1), 50)
-      : 8
+      ? Math.min(Math.max(Math.floor(count), 1), 200)
+      : 10
 
     let resume: ResumeData | undefined
     if (resumeText && typeof resumeText === "string" && resumeText.trim().length > 0) {
@@ -54,7 +54,8 @@ export async function POST(request: NextRequest) {
     const questions = await generateInterviewQuestions(
       resume ?? createEmptyResume(),
       selectedCategory,
-      jobDescription
+      jobDescription,
+      questionCount
     )
 
     const filtered = difficulty && VALID_DIFFICULTIES.includes(difficulty)

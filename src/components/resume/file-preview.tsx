@@ -21,30 +21,18 @@ interface FilePreviewProps {
   onRemove: () => void
 }
 
-const STATUS_CONFIG: Record<
-  FileStatus,
-  { icon: typeof FileText; label: string; className: string }
-> = {
-  uploading: {
-    icon: Loader2,
-    label: "Uploading...",
-    className: "text-blue-500",
-  },
-  parsed: {
-    icon: CheckCircle2,
-    label: "Parsed",
-    className: "text-emerald-500",
-  },
-  error: {
-    icon: AlertCircle,
-    label: "Error",
-    className: "text-destructive",
-  },
-  ready: {
-    icon: CheckCircle2,
-    label: "Ready",
-    className: "text-emerald-500",
-  },
+const STATUS_ICONS: Record<FileStatus, typeof FileText> = {
+  uploading: Loader2,
+  parsed: CheckCircle2,
+  error: AlertCircle,
+  ready: CheckCircle2,
+}
+
+const STATUS_CLASSES: Record<FileStatus, string> = {
+  uploading: "text-blue-500",
+  parsed: "text-emerald-500",
+  error: "text-destructive",
+  ready: "text-emerald-500",
 }
 
 function formatBytes(bytes: number): string {
@@ -73,10 +61,18 @@ function getFileTypeLabel(fileName: string): string {
   return ext || "FILE"
 }
 
+const STATUS_LABELS: Record<FileStatus, string> = {
+  uploading: "Uploading...",
+  parsed: "Parsed",
+  error: "Error",
+  ready: "Ready",
+}
+
 export function FilePreview({ file, status, onRemove }: FilePreviewProps) {
   const fileTypeIcon = getFileTypeIcon(file.name)
-  const statusConfig = STATUS_CONFIG[status]
-  const StatusIcon = statusConfig.icon
+  const StatusIcon = STATUS_ICONS[status]
+  const statusClassName = STATUS_CLASSES[status]
+  const statusLabel = STATUS_LABELS[status]
 
   return (
     <motion.div
@@ -100,14 +96,14 @@ export function FilePreview({ file, status, onRemove }: FilePreviewProps) {
         <div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
           <span>{formatBytes(file.size)}</span>
           <span className="text-muted-foreground/40">|</span>
-          <span className={cn("flex items-center gap-1", statusConfig.className)}>
+          <span className={cn("flex items-center gap-1", statusClassName)}>
             <StatusIcon
               className={cn(
                 "h-3 w-3",
                 status === "uploading" && "animate-spin"
               )}
             />
-            {statusConfig.label}
+            {statusLabel}
           </span>
         </div>
       </div>

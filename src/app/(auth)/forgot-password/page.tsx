@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent } from "@/components/ui/card"
+import { authClient } from "@/lib/auth-client"
 
 const forgotPasswordSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -33,7 +34,14 @@ export default function ForgotPasswordPage() {
 
   const onSubmit = async (data: ForgotPasswordFormValues) => {
     setIsLoading(true)
-    await new Promise((resolve) => setTimeout(resolve, 1500))
+    await fetch(`${window.location.origin}/api/auth/forgot-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: data.email,
+        redirectTo: "/reset-password",
+      }),
+    })
     setSubmittedEmail(data.email)
     setIsSubmitted(true)
     setIsLoading(false)
@@ -47,10 +55,10 @@ export default function ForgotPasswordPage() {
     >
       <div className="mb-8">
         <h1 className="mb-2 text-2xl font-bold tracking-tight">
-          Forgot your password?
+          {"Forgot your password?"}
         </h1>
         <p className="text-sm text-muted-foreground">
-          Enter your email and we&apos;ll send you a reset link
+          {"Enter your email and we'll send you a reset link"}
         </p>
       </div>
 
@@ -68,14 +76,10 @@ export default function ForgotPasswordPage() {
                   <CheckCircle className="h-8 w-8 text-emerald-500" />
                 </div>
                 <h3 className="mb-2 text-lg font-semibold">
-                  Check your email
+                  {"Check your email"}
                 </h3>
                 <p className="mb-6 max-w-sm text-sm text-muted-foreground">
-                  We&apos;ve sent a password reset link to{" "}
-                  <span className="font-medium text-foreground">
-                    {submittedEmail}
-                  </span>
-                  . The link will expire in 60 minutes.
+                  {`We've sent a password reset link to ${submittedEmail}. The link will expire in 60 minutes.`}
                 </p>
                 <div className="space-y-3">
                   <Button
@@ -85,7 +89,7 @@ export default function ForgotPasswordPage() {
                       setSubmittedEmail("")
                     }}
                   >
-                    Try a different email
+                    {"Try a different email"}
                   </Button>
                   <Link href="/login">
                     <Button
@@ -93,7 +97,7 @@ export default function ForgotPasswordPage() {
                       className="w-full"
                     >
                       <ArrowLeft className="mr-2 h-4 w-4" />
-                      Back to login
+                      {"Back to login"}
                     </Button>
                   </Link>
                 </div>
@@ -110,7 +114,7 @@ export default function ForgotPasswordPage() {
           >
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email">Email address</Label>
+                <Label htmlFor="email">{"Email address"}</Label>
                 <Input
                   id="email"
                   type="email"
@@ -144,7 +148,7 @@ export default function ForgotPasswordPage() {
               className="flex items-center justify-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               <ArrowLeft className="h-4 w-4" />
-              Back to login
+              {"Back to login"}
             </Link>
           </motion.div>
         )}

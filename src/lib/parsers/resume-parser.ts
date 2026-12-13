@@ -13,45 +13,181 @@ import { generateId } from "@/lib/utils"
 // ─── Email & Phone Patterns ─────────────────────────────────────────────────
 
 const EMAIL_REGEX = /[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/g
-const PHONE_REGEX = /(?:\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/g
-const LINKEDIN_REGEX = /(?:linkedin\.com\/in\/|linkedin\.com\/profile\/view\?id=)([a-zA-Z0-9\-_%]+)/gi
-const GITHUB_REGEX = /github\.com\/([a-zA-Z0-9\-_.]+)/gi
-const PORTFOLIO_REGEX = /(?:portfolio|website|personal site|blog)[:\s]*(https?:\/\/[^\s,]+)/gi
+const PHONE_REGEX =
+  /(?:\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}|(?:\+\d{1,3}[-.\s]?\d{7,14})/g
 const URL_REGEX = /https?:\/\/[^\s]+/g
 
-// ─── Section Detection ──────────────────────────────────────────────────────
+// ─── Section Alias Map ──────────────────────────────────────────────────────
+// Maps heading aliases (lower-cased, punctuation stripped) to canonical keys.
 
-const SECTION_HEADERS = [
-  "education",
-  "experience",
-  "work experience",
-  "employment",
-  "work history",
-  "skills",
-  "technical skills",
-  "core competencies",
-  "technologies",
-  "projects",
-  "key projects",
-  "notable projects",
-  "certifications",
-  "certificates",
-  "licenses",
-  "achievements",
-  "accomplishments",
-  "awards",
-  "honors",
-  "languages",
-  "publications",
-  "papers",
-  "research",
-  "summary",
-  "objective",
-  "profile",
-  "about",
-  "contact",
-  "references",
-]
+const SECTION_ALIASES: Record<string, string[]> = {
+  summary: [
+    "summary",
+    "professional summary",
+    "career summary",
+    "executive summary",
+    "profile",
+    "personal profile",
+    "about",
+    "about me",
+  ],
+  objective: ["objective", "career objective", "job objective"],
+  experience: [
+    "experience",
+    "work experience",
+    "professional experience",
+    "relevant experience",
+    "employment",
+    "employment history",
+    "work history",
+    "career history",
+    "professional history",
+    "job experience",
+  ],
+  education: [
+    "education",
+    "academic background",
+    "academic history",
+    "educational background",
+    "education & training",
+    "education and training",
+    "academics",
+  ],
+  skills: [
+    "skills",
+    "technical skills",
+    "core competencies",
+    "core skills",
+    "technologies",
+    "tech stack",
+    "technical stack",
+    "competencies",
+    "toolbox",
+    "key skills",
+    "skills & competencies",
+    "skills and competencies",
+    "technical proficiencies",
+    "technical expertise",
+    "skills & tools",
+    "skills and tools",
+  ],
+  projects: [
+    "projects",
+    "key projects",
+    "notable projects",
+    "selected projects",
+    "personal projects",
+    "project experience",
+    "academic projects",
+    "featured projects",
+    "portfolio projects",
+    "software projects",
+    "side projects",
+  ],
+  certifications: [
+    "certifications",
+    "certificates",
+    "licenses",
+    "licenses & certifications",
+    "licenses and certifications",
+    "certifications & licenses",
+    "certifications and licenses",
+    "courses",
+    "training",
+    "professional certifications",
+    "certification",
+    "certifications & training",
+    "certifications and training",
+  ],
+  achievements: [
+    "achievements",
+    "accomplishments",
+    "achievements & awards",
+    "achievements and awards",
+    "recognitions",
+    "achievements & recognition",
+    "achievements and recognition",
+  ],
+  awards: [
+    "awards",
+    "honors",
+    "honours",
+    "awards & honors",
+    "awards and honors",
+    "awards & recognition",
+    "awards and recognition",
+    "awards & achievements",
+    "awards and achievements",
+  ],
+  languages: ["languages", "language proficiency", "languages spoken", "language skills"],
+  publications: [
+    "publications",
+    "papers",
+    "research",
+    "research experience",
+    "publications & papers",
+    "publications and papers",
+    "research & publications",
+  ],
+  volunteer: [
+    "volunteer",
+    "volunteering",
+    "volunteer experience",
+    "volunteer work",
+    "community involvement",
+    "community service",
+    "volunteering & community service",
+  ],
+  leadership: [
+    "leadership",
+    "leadership experience",
+    "leadership roles",
+    "positions of responsibility",
+    "leadership & activities",
+    "leadership and activities",
+  ],
+  internships: [
+    "internships",
+    "internship experience",
+    "internship",
+    "internships & co-op",
+    "internships and co-op",
+    "internship & co-op",
+    "co-op",
+    "co-ops",
+    "summer internship",
+  ],
+  softskills: ["soft skills", "interpersonal skills", "transferable skills", "personal skills"],
+  professional_development: [
+    "professional development",
+    "professional training",
+    "professional development & training",
+  ],
+  interests: ["interests", "hobbies", "activities", "extracurricular", "extracurriculars"],
+  references: ["references", "references available upon request"],
+  additional: [
+    "additional experience",
+    "additional information",
+    "other experience",
+    "additional skills & interests",
+    "additional activities",
+  ],
+}
+
+const SECTION_KEYS = Object.keys(SECTION_ALIASES)
+
+function canonicalSectionKey(trimmed: string): string | null {
+  const line = trimmed.trim()
+  if (line.length === 0 || line.length > 60) return null
+  let clean = line.toLowerCase().replace(/\s+/g, " ").trim()
+  clean = clean.replace(/^[\d#*.\-]+\s*/g, "")
+  clean = clean.replace(/[:.*#_\-]+$/g, "").trim()
+  if (clean.length === 0) return null
+  for (const key of SECTION_KEYS) {
+    if (SECTION_ALIASES[key].some((alias) => clean === alias)) return key
+  }
+  return null
+}
 
 // ─── Degree Patterns ────────────────────────────────────────────────────────
 
@@ -137,11 +273,11 @@ const TECHNICAL_SKILLS_DB: Record<string, string[]> = {
     "Looker", "dbt", "Snowflake", "BigQuery", "Redshift", "ETL",
     "Data Modeling", "Business Intelligence", "Apache Beam", "Flink",
   ],
-  "Mobile": [
+  Mobile: [
     "React Native", "Flutter", "Swift", "Kotlin", "Xamarin", "Ionic",
     "Expo", "Android SDK", "iOS SDK", "SwiftUI", "Jetpack Compose",
   ],
-  "Other": [
+  Other: [
     "Git", "GitHub", "GitLab", "Bitbucket", "Jira", "Confluence", "Figma",
     "Adobe XD", "REST API", "GraphQL", "gRPC", "WebSocket", "OAuth",
     "JWT", "Microservices", "Serverless", "CI/CD", "Agile", "Scrum",
@@ -156,28 +292,237 @@ const SOFT_SKILLS = [
   "Strategic Planning", "Analytical Thinking", "Attention to Detail",
 ]
 
-// ─── Date Patterns ──────────────────────────────────────────────────────────
+// ─── Role Keyword Database ──────────────────────────────────────────────────
 
-const DATE_REGEX =
-  /(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s*\d{4}/gi
-const DATE_RANGE_REGEX =
-  /(?:(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s*\d{4})\s*[-–—to]+\s*(?:(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s*\d{4}|present|current|now)/gi
-const YEAR_ONLY_RANGE = /(\d{4})\s*[-–—to]+\s*(\d{4}|present|current|now)/gi
+const ROLE_KEYWORDS =
+  "engineer|developer|manager|analyst|designer|architect|scientist|consultant|" +
+  "specialist|coordinator|associate|administrator|director|lead|officer|head|" +
+  "researcher|programmer|intern|executive|supervisor|advisor|advocate|trainer|" +
+  "facilitator|strategist|planner|auditor|accountant|editor|writer|curator|" +
+  "president|vice president|chair|treasurer|secretary|analyst|" +
+  "ceo|cfo|cto|coo|cio|cmo|vp|svp|evp|founder|co-founder|cofounder|intern|assistant"
+
+// ─── Date Utilities ─────────────────────────────────────────────────────────
+
+const MONTHS_3 = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+const MONTH_SRC = "jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec"
+
+const DATE_TOKEN_RE = new RegExp(
+  "\\b((?:" + MONTH_SRC + ")[a-z]*)\\s*(\\d{4})(?!\\d)" +
+    "|\\b(\\d{1,2})\\s*[/.-]\\s*(\\d{4})(?!\\d)" +
+    "|\\b(spring|summer|fall|autumn|winter)\\s*(\\d{4})(?!\\d)" +
+    "|\\b(\\d{4})(?!\\d)",
+  "gi"
+)
+const PRESENT_TOKEN_RE = /\b(present|current|now)\b/gi
+
+interface DateRangeInfo {
+  start: string
+  end: string
+  current: boolean
+  matched: string
+}
+
+function cap(s: string): string {
+  return s.length > 0 ? s.charAt(0).toUpperCase() + s.slice(1) : s
+}
+
+function monthLabel(monthNumber: number): string {
+  const m = MONTHS_3[monthNumber - 1]
+  return m ? cap(m) : ""
+}
+
+function normalizeMonthName(raw: string): string {
+  return cap(raw.toLowerCase().slice(0, 3))
+}
+
+function escapeRegex(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+}
+
+function extractDateRange(text: string): DateRangeInfo | null {
+  const tokens: { norm: string; start: number; end: number }[] = []
+
+  const dateRe = new RegExp(DATE_TOKEN_RE.source, "gi")
+  let m: RegExpExecArray | null
+  while ((m = dateRe.exec(text)) !== null) {
+    if (m[1]) {
+      tokens.push({ norm: `${normalizeMonthName(m[1])} ${m[2]}`, start: m.index, end: m.index + m[0].length })
+    } else if (m[3]) {
+      const mon = Number(m[3])
+      if (mon >= 1 && mon <= 12) {
+        tokens.push({ norm: `${monthLabel(mon)} ${m[4]}`, start: m.index, end: m.index + m[0].length })
+      }
+    } else if (m[5]) {
+      tokens.push({ norm: `${cap(m[5])} ${m[6]}`, start: m.index, end: m.index + m[0].length })
+    } else if (m[7]) {
+      tokens.push({ norm: m[7], start: m.index, end: m.index + m[0].length })
+    }
+  }
+
+  const presRe = new RegExp(PRESENT_TOKEN_RE.source, "gi")
+  while ((m = presRe.exec(text)) !== null) {
+    tokens.push({ norm: "Present", start: m.index, end: m.index + m[0].length })
+  }
+
+  if (tokens.length === 0) return null
+  tokens.sort((a, b) => a.start - b.start)
+
+  for (let i = 0; i < tokens.length - 1; i++) {
+    const between = text.slice(tokens[i].end, tokens[i + 1].start)
+    if (/^\s*(?:to|until|through|till)\s*$/.test(between) || /^\s*[-–—]+\s*$/.test(between)) {
+      return {
+        start: tokens[i].norm,
+        end: tokens[i + 1].norm,
+        current: /present|current|now/i.test(tokens[i + 1].norm),
+        matched: text.slice(tokens[i].start, tokens[i + 1].end),
+      }
+    }
+  }
+
+  const first = tokens[0]
+  return {
+    start: first.norm,
+    end: "",
+    current: false,
+    matched: text.slice(first.start, first.end),
+  }
+}
+
+function isDateOnlyLine(line: string): boolean {
+  const range = extractDateRange(line)
+  if (!range) return false
+  const remainder = line.replace(range.matched, "").replace(/[|,;/()\[\]{}'"]/g, " ")
+  return remainder.replace(/[\s.\-–—]+/g, "").length === 0
+}
+
+function isBullet(line: string): boolean {
+  return /^[•▪●◦‣◆▸·*\-]\s*\S/.test(line.trim())
+}
+
+function stripBullet(line: string): string {
+  return line.replace(/^[•▪●◦‣◆▸·*\-]\s*/, "").trim()
+}
+
+function isRoleLine(line: string): boolean {
+  const trimmed = line.trim()
+  const words = trimmed.split(/\s+/)
+  if (words.length === 0 || words.length > 7) return false
+  if (trimmed.length > 70) return false
+  const last = words[words.length - 1].replace(/[,.:]$/, "")
+  if (!new RegExp(`^(?:${ROLE_KEYWORDS})$`, "i").test(last)) return false
+  for (const w of words) {
+    const letters = w.replace(/[^A-Za-z]/g, "")
+    if (letters.length === 0) continue
+    if (!/^[A-Z][a-zA-Z]*$/.test(letters)) return false
+  }
+  return true
+}
+
+function isLocationSegment(seg: string): boolean {
+  const s = seg.trim()
+  if (/^(?:remote|hybrid|on[\s-]?site|anywhere)(?:\s*\([^)]*\))?$/i.test(s)) return true
+  if (/^[A-Z][\w .\-']*,\s*[A-Z][A-Za-z .\-']*$/.test(s)) return true
+  return false
+}
+
+function isCompanySegment(seg: string): boolean {
+  const s = seg.trim()
+  if (!s || s.length > 60 || s.length < 2) return false
+  if (/^[0-9A-Za-z.+\-]+@[0-9A-Za-z.\-]+\.[a-z]{2,}$/i.test(s)) return false
+  if (/^(?:https?:\/\/|www\.)/i.test(s) || /linkedin\.com|github\.com/i.test(s)) return false
+  if (/^\d{4}/.test(s) || isDateOnlyLine(s)) return false
+  if (isLocationSegment(s)) return false
+  if (/\b(?:present|current|now)\b/i.test(s) && !/\d{4}/.test(s)) return false
+  return s.split(/\s+/).some((w) => /^[A-Z]/.test(w))
+}
+
+interface EntryFields {
+  position: string
+  company: string
+  location: string
+}
+
+function classifySegments(segments: string[]): EntryFields {
+  let position = ""
+  let company = ""
+  let location = ""
+
+  for (const seg of segments) {
+    const s = seg.trim()
+    if (!s) continue
+    if (isDateOnlyLine(s)) continue
+    if (isLocationSegment(s)) {
+      if (!location) location = s
+      continue
+    }
+    if (!position && isRoleLine(s)) {
+      position = s
+      continue
+    }
+    if (!company && isCompanySegment(s)) {
+      company = s
+      continue
+    }
+    if (!position && new RegExp(`(?:^|\\s)(?:${ROLE_KEYWORDS})(?:$|\\s)`, "i").test(s)) {
+      position = s
+    }
+  }
+
+  return { position, company, location }
+}
+
+function classifyText(header: string): EntryFields {
+  const range = extractDateRange(header)
+  const cleaned = (range ? header.replace(range.matched, " ") : header)
+    .replace(/\b(?:present|current|now)\b.*$/i, "")
+    .replace(/\s*\b\d{1,2}\s*[/.-]\s*\d{4}\b.*$/i, "")
+    .replace(/\s*\b\d{4}\b.*$/i, "")
+    .trim()
+
+  const atMatch = cleaned.match(/^(.*?)\s+(?:at|@|as)\s+(.*)$/i)
+  if (atMatch) {
+    return {
+      position: atMatch[1].trim(),
+      company: atMatch[2].trim().replace(/[,|].*$/, "").trim(),
+      location: "",
+    }
+  }
+
+  const segments = cleaned.split(/,/).map((s) => s.trim().replace(/\s{2,}/g, " ")).filter(Boolean)
+  if (segments.length > 1) return classifySegments(segments)
+
+  if (isRoleLine(cleaned)) return { position: cleaned, company: "", location: "" }
+  if (cleaned.length > 0 && isCompanySegment(cleaned)) return { position: "", company: cleaned, location: "" }
+  return { position: "", company: "", location: "" }
+}
+
+function parseEntryFields(header: string): EntryFields {
+  const segments = header.split("|").map((s) => s.trim()).filter(Boolean)
+  if (segments.length > 1) return classifySegments(segments)
+  return classifyText(header)
+}
 
 // ─── Main Parser ────────────────────────────────────────────────────────────
 
 export function parseResume(rawText: string, fileName?: string): ResumeData {
   const normalizedText = normalizeText(rawText)
   const lines = normalizedText.split("\n")
-  const sections = extractSections(normalizedText, lines)
+  const sections = extractSections(lines)
 
-  const personalInfo = extractPersonalInfo(normalizedText, lines)
+  const summary = getSectionText(sections, ["summary"])
+  const personalInfo = extractPersonalInfo(normalizedText, lines, summary)
   const education = extractEducation(sections)
   const experience = extractExperience(sections)
-  const skills = extractSkills(normalizedText, sections)
+  const internships = extractInternships(sections, normalizedText)
+  const explicitSkills = extractSkills(sections)
+  const inferredSkills = extractInferredSkills(sections, explicitSkills)
   const projects = extractProjects(sections)
   const certifications = extractCertifications(sections)
   const achievements = extractAchievements(sections)
+  const awards = extractAwards(sections)
+  const volunteer = extractVolunteer(sections)
+  const leadership = extractLeadership(sections)
   const languages = extractLanguages(sections, normalizedText)
   const publications = extractPublications(sections)
 
@@ -188,12 +533,18 @@ export function parseResume(rawText: string, fileName?: string): ResumeData {
     personalInfo,
     education,
     experience,
-    skills,
+    skills: explicitSkills,
+    inferredSkills,
     projects,
     certifications,
     achievements,
     languages,
     publications,
+    objective: getSectionText(sections, ["objective"]),
+    internships,
+    volunteer,
+    leadership,
+    awards,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   }
@@ -204,43 +555,113 @@ export function parseResume(rawText: string, fileName?: string): ResumeData {
 function normalizeText(text: string): string {
   return text
     .replace(/\r\n/g, "\n")
-    .replace(/\t/g, "  ")
-    .replace(/[^\S\n]+/g, " ")
+    .replace(/ {4,}/g, "\t")
+    .replace(/\t{2,}/g, "\t")
+    .replace(/ {2,}/g, " ")
     .replace(/\n{3,}/g, "\n\n")
     .trim()
 }
 
-function extractSections(text: string, lines: string[]): Record<string, string[]> {
-  const sections: Record<string, string[]> = {}
-  let currentSection = "__header__"
-  sections[currentSection] = []
+function expandLine(line: string): string[] {
+  if (!line.includes("\t")) return [line]
+  return line.split("\t").map((s) => s.trim()).filter(Boolean)
+}
+
+function getSectionText(sections: Record<string, string[]>, keys: string[]): string {
+  return keys
+    .flatMap((k) => sections[k] ?? [])
+    .filter((l) => l.trim().length > 0)
+    .join(" ")
+    .slice(0, 500)
+}
+
+function mergeSectionLines(sections: Record<string, string[]>, keys: string[]): string[] {
+  const out: string[] = []
+  for (const k of keys) out.push(...(sections[k] ?? []))
+  return out
+}
+
+function extractSections(lines: string[]): Record<string, string[]> {
+  const sections: Record<string, string[]> = { header: [] }
+  let current = "header"
+  let columnKeys: string[] | null = null
 
   for (const line of lines) {
     const trimmed = line.trim()
     if (!trimmed) {
-      if (!sections[currentSection]) sections[currentSection] = []
-      sections[currentSection].push("")
+      sections[current].push("")
       continue
     }
 
-    const lower = trimmed.toLowerCase().replace(/[:*#\-_\s]+$/, "").trim()
-    const matchedHeader = SECTION_HEADERS.find((h) => {
-      const clean = h.toLowerCase()
-      return (
-        lower === clean ||
-        lower === clean + ":" ||
-        lower.replace(/[:]/g, "") === clean ||
-        (trimmed.length < 40 && lower.replace(/[:*\-_\s]+/g, "") === clean.replace(/\s/g, ""))
-      )
-    })
-
-    if (matchedHeader && trimmed.length < 50) {
-      currentSection = matchedHeader.toLowerCase()
-      if (!sections[currentSection]) sections[currentSection] = []
-    } else {
-      if (!sections[currentSection]) sections[currentSection] = []
-      sections[currentSection].push(trimmed)
+    const lineKey = canonicalSectionKey(trimmed)
+    if (lineKey && !trimmed.includes("\t")) {
+      if (columnKeys) columnKeys = null
+      current = lineKey
+      if (!sections[current]) sections[current] = []
+      continue
     }
+
+    const tabParts = trimmed.split("\t").map((s) => s.trim())
+    const segments = tabParts.filter(Boolean)
+
+    if (segments.length >= 2) {
+      const segKeys = segments.map((s) => canonicalSectionKey(s))
+      const known = segKeys.filter((k): k is string => k !== null)
+      if (known.length === segments.length && new Set(known).size >= 2) {
+        columnKeys = known.slice()
+        const keys = columnKeys
+        for (const k of keys) {
+          if (!sections[k]) sections[k] = []
+        }
+        current = keys[keys.length - 1]
+        continue
+      }
+      const firstKey = canonicalSectionKey(segments[0])
+      if (firstKey && !columnKeys) {
+        current = firstKey
+        if (!sections[current]) sections[current] = []
+        for (const seg of segments.slice(1)) {
+          sections[current].push(seg)
+        }
+        continue
+      }
+      if (columnKeys) {
+        for (let i = 0; i < tabParts.length; i++) {
+          const seg = tabParts[i]
+          if (!seg) continue
+          const key = columnKeys[Math.min(i, columnKeys.length - 1)]
+          if (!sections[key]) sections[key] = []
+          sections[key].push(seg)
+        }
+        continue
+      }
+      for (const seg of segments) {
+        if (!sections[current]) sections[current] = []
+        sections[current].push(seg)
+      }
+      continue
+    }
+
+    if (segments.length === 1) {
+      const seg = segments[0]
+      const segKey = canonicalSectionKey(seg)
+      if (segKey && !columnKeys) {
+        current = segKey
+        if (!sections[current]) sections[current] = []
+        continue
+      }
+      if (columnKeys) {
+        const key = columnKeys[columnKeys.length - 1]
+        if (!sections[key]) sections[key] = []
+        sections[key].push(seg)
+        continue
+      }
+      if (!sections[current]) sections[current] = []
+      sections[current].push(seg)
+      continue
+    }
+
+    sections[current].push("")
   }
 
   return sections
@@ -248,96 +669,99 @@ function extractSections(text: string, lines: string[]): Record<string, string[]
 
 // ─── Personal Info Extraction ───────────────────────────────────────────────
 
-function extractPersonalInfo(text: string, lines: string[]): PersonalInfo {
-  const emails = text.match(EMAIL_REGEX) ?? []
-  const phones = text.match(PHONE_REGEX) ?? []
+function extractPersonalInfo(text: string, lines: string[], summary: string): PersonalInfo {
+  const emails = [...new Set(text.match(EMAIL_REGEX) ?? [])]
 
-  let linkedin = ""
-  const linkedinMatch = text.match(LINKEDIN_REGEX)
-  if (linkedinMatch) {
-    linkedin = linkedinMatch[0]
-    if (!linkedin.startsWith("http")) linkedin = "https://" + linkedin
+  const phones: string[] = []
+  for (const p of text.match(PHONE_REGEX) ?? []) {
+    if (!phones.some((x) => x.replace(/\D/g, "") === p.replace(/\D/g, ""))) phones.push(p)
   }
-
-  let github = ""
-  const githubMatch = text.match(GITHUB_REGEX)
-  if (githubMatch) {
-    github = githubMatch[0]
-    if (!github.startsWith("http")) github = "https://" + github
+  for (const b of text.match(/\b\d{10}\b/g) ?? []) {
+    if (!phones.some((p) => p.replace(/\D/g, "").endsWith(b))) phones.push(b)
   }
-
-  let portfolio = ""
-  const portfolioMatch = text.match(PORTFOLIO_REGEX)
-  if (portfolioMatch) {
-    portfolio = portfolioMatch[1]
-  } else {
-    const urls = text.match(URL_REGEX) ?? []
-    const nonSocial = urls.filter(
-      (u) =>
-        !u.includes("linkedin.com") &&
-        !u.includes("github.com") &&
-        !u.includes("mailto:")
-    )
-    if (nonSocial.length > 0) portfolio = nonSocial[0]
-  }
-
-  const name = extractName(lines)
-  const location = extractLocation(text)
-  const summary = extractSummary(text)
 
   return {
-    name,
+    name: extractName(lines),
     email: emails[0] ?? "",
     phone: phones[0] ?? "",
-    linkedin,
-    github,
-    portfolio,
-    location,
+    linkedin: extractLinkedIn(text),
+    github: extractGitHub(text),
+    portfolio: extractPortfolio(text),
+    location: extractLocation(text),
     summary,
   }
+}
+
+function cleanUrl(url: string): string {
+  const cleaned = url.replace(/[.,;:)\]}]+$/, "")
+  if (!/^https?:\/\//i.test(cleaned)) return "https://" + cleaned
+  return cleaned
+}
+
+function extractLinkedIn(text: string): string {
+  const m = text.match(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[a-zA-Z0-9\-_%]+/i)
+  return m ? cleanUrl(m[0]) : ""
+}
+
+function extractGitHub(text: string): string {
+  const m = text.match(/(?:https?:\/\/)?(?:www\.)?github\.com\/[a-zA-Z0-9\-_.]+/i)
+  return m ? cleanUrl(m[0]) : ""
+}
+
+function extractPortfolio(text: string): string {
+  const labeled = text.match(
+    /(?:portfolio|website|personal site|personal website|blog)[:\s]*(https?:\/\/[^\s,]+)/i
+  )
+  if (labeled) return cleanUrl(labeled[1])
+  const urls = text.match(URL_REGEX) ?? []
+  const nonSocial = urls.filter(
+    (u) => !u.includes("linkedin.com") && !u.includes("github.com") && !u.includes("mailto:")
+  )
+  return nonSocial.length > 0 ? cleanUrl(nonSocial[0]) : ""
 }
 
 function extractName(lines: string[]): string {
   const nonEmpty = lines.filter((l) => l.trim().length > 0)
   if (nonEmpty.length === 0) return ""
 
-  const firstLine = nonEmpty[0].trim()
+  for (let i = 0; i < Math.min(nonEmpty.length, 3); i++) {
+    const candidate = nonEmpty[i].trim()
+    if (candidate.includes("@") || candidate.includes("http") || /\d{3}/.test(candidate)) continue
+    if (canonicalSectionKey(candidate)) continue
+    if (isDateOnlyLine(candidate)) continue
 
-  if (firstLine.includes("@") || firstLine.match(/\d{3}/) || firstLine.includes("http")) {
-    return nonEmpty.length > 1 ? nonEmpty[1].trim() : ""
-  }
+    const words = candidate.split(/\s+/)
+    if (
+      words.length >= 2 &&
+      words.length <= 5 &&
+      words.every((w) => /^[A-Za-z.'\u00C0-\u017F-]+$/.test(w))
+    ) {
+      return candidate
+    }
 
-  const words = firstLine.split(/\s+/)
-  if (words.length >= 2 && words.length <= 5) {
-    const allAlpha = words.every((w) => /^[A-Za-z.'\-]+$/.test(w))
-    if (allAlpha) return firstLine
-  }
-
-  return firstLine.split(/[|•\-–]/)[0].trim()
-}
-
-function extractLocation(text: string): string {
-  const locationPatterns = [
-    /(?:location|address|city|based in)[:\s]*([^\n,]+(?:,\s*[^\n]+)?)/i,
-    /([A-Z][a-z]+(?:\s[A-Z][a-z]+)?,\s*[A-Z]{2}(?:\s+\d{5})?)/,
-    /([A-Z][a-z]+(?:\s[A-Z][a-z]+)?,\s*[A-Z][a-z]+(?:\s[A-Z][a-z]+)?)/,
-  ]
-
-  for (const pattern of locationPatterns) {
-    const match = text.match(pattern)
-    if (match) return match[1]?.trim() ?? match[0].trim()
+    const first = candidate.split(/[|•·]/)[0].trim()
+    if (first && first !== candidate) {
+      const firstWords = first.split(/\s+/)
+      if (
+        firstWords.length >= 2 &&
+        firstWords.every((w) => /^[A-Za-z.'\u00C0-\u017F-]+$/.test(w))
+      ) {
+        return first
+      }
+    }
   }
   return ""
 }
 
-function extractSummary(text: string): string {
-  const summaryPatterns = [
-    /(?:summary|objective|profile|about)[:\s]*\n([\s\S]*?)(?:\n\s*\n|\n(?=(?:education|experience|skills|projects|certifications|work|contact)))/i,
+function extractLocation(text: string): string {
+  const patterns = [
+    /(?:location|address|city|based in)[:\s]*([^\n,]+(?:,\s*[^\n]+)?)/i,
+    /([A-Z][a-zA-Z.' ]+(?:\s[A-Z][a-zA-Z.' ]+)?,\s*[A-Z]{2}(?:\s+\d{5})?)/,
+    /([A-Z][a-zA-Z.' ]+(?:\s[A-Z][a-zA-Z.' ]+)?,\s*[A-Z][a-zA-Z.' ]+(?:\s[A-Z][a-zA-Z.' ]+)?)/,
   ]
-
-  for (const pattern of summaryPatterns) {
+  for (const pattern of patterns) {
     const match = text.match(pattern)
-    if (match?.[1]) return match[1].trim().slice(0, 500)
+    if (match) return (match[1] ?? match[0]).trim()
   }
   return ""
 }
@@ -345,11 +769,7 @@ function extractSummary(text: string): string {
 // ─── Education Extraction ───────────────────────────────────────────────────
 
 function extractEducation(sections: Record<string, string[]>): Education[] {
-  const eduLines = [
-    ...(sections["education"] ?? []),
-    ...(sections["academic background"] ?? []),
-  ]
-
+  const eduLines = mergeSectionLines(sections, ["education"])
   if (eduLines.length === 0) return []
 
   const educations: Education[] = []
@@ -360,19 +780,17 @@ function extractEducation(sections: Record<string, string[]>): Education[] {
     const degree = extractDegree(text)
     const field = extractField(text)
     const institution = extractInstitution(text)
-    const dates = extractDates(text)
+    const dateInfo = extractDateRange(text)
     const gpa = extractGPA(text)
-    const highlights = entry
-      .filter((l) => l.startsWith("•") || l.startsWith("-") || l.startsWith("*") || l.startsWith("·"))
-      .map((l) => l.replace(/^[•\-*·]\s*/, "").trim())
+    const highlights = entry.filter(isBullet).map(stripBullet)
 
     if (institution || degree) {
       educations.push({
         institution,
         degree,
         field,
-        startDate: dates[0] ?? "",
-        endDate: dates[1] ?? "",
+        startDate: dateInfo?.start ?? "",
+        endDate: dateInfo?.end ?? "",
         gpa,
         highlights,
       })
@@ -393,28 +811,56 @@ function extractDegree(text: string): string {
 function extractField(text: string): string {
   const lower = text.toLowerCase()
   for (const field of FIELD_PATTERNS) {
-    if (lower.includes(field)) {
-      const idx = lower.indexOf(field)
-      return text.slice(idx, idx + field.length)
-    }
+    const idx = lower.indexOf(field)
+    if (idx >= 0) return text.slice(idx, idx + field.length)
   }
   return ""
 }
 
 function extractInstitution(text: string): string {
-  const patterns = [
-    /(?:at|from|university|institute|college|school)[:\s]*([^\n,]+)/i,
-    /([A-Z][\w\s]*(?:University|Institute|College|School|Academy)[\w\s]*)/i,
-    /([A-Z][\w\s]{3,50}(?:,|\s(?:USA|UK|India|Canada|Germany|France|Australia|Japan)))/,
-  ]
+  const cleanInst = (inst: string) =>
+    inst
+      .replace(/\s*\|.*$/, "")
+      .replace(/\s*(?:-|–|—|to|until|through|till)?\s*\d{4}(?:\s*[-–—]\s*\d{4})?\s*$/i, "")
+      .replace(/[,;\s]+$/, "")
+      .trim()
 
-  for (const pattern of patterns) {
-    const match = text.match(pattern)
-    if (match?.[1]) {
-      const inst = match[1].trim()
-      if (inst.length > 3 && inst.length < 100 && !/^\d/.test(inst)) return inst
+  const kw = text.match(/(University|Institute|College|School|Academy|Polytechnic|Conservatory)/i)
+  if (kw?.index !== undefined) {
+    const idx = kw.index
+    const after = text.slice(idx + kw[0].length).match(/^[^,\d|]+/)
+    let name = kw[0] + (after?.[0]?.trim() ? " " + after[0].trim() : "")
+    const before = text.slice(0, idx).split(/\s+/).filter(Boolean)
+    const lead: string[] = []
+    for (let i = before.length - 1; i >= 0 && lead.length < 2; i--) {
+      const w = before[i]
+      if (!/^[A-Za-z][A-Za-z'.\-&]*$/.test(w)) continue
+      if (/^(?:in|of|the|and|for|with|a|an|from|at|to)$/i.test(w)) break
+      if (
+        /^(?:bachelor|master|doctor|ph\.?d|b\.?s|b\.?a|m\.?s|m\.?a|associate|engineering|computer|science|sciences|arts|data|business|management|information|studies|degree|school)$/i.test(
+          w
+        )
+      )
+        break
+      lead.unshift(w)
     }
+    if (lead.length > 0) name = lead.join(" ") + " " + name
+    const cleanName = cleanInst(name)
+    if (cleanName.length > 3 && !/^\d/.test(cleanName)) return cleanName
   }
+
+  const atMatch = text.match(/(?:graduated from|attended|\bfrom\b|\bat\b)\s+([A-Z][^,|]{2,60})/i)
+  if (atMatch?.[1]) {
+    const inst = cleanInst(atMatch[1])
+    if (inst.length > 3 && !/^\d/.test(inst)) return inst
+  }
+
+  const locMatch = text.match(/([A-Z][\w\s.'-]{2,60}),\s*[A-Z]{2,}/)
+  if (locMatch?.[1]) {
+    const inst = cleanInst(locMatch[1])
+    if (inst.length > 3 && !/^\d/.test(inst)) return inst
+  }
+
   return ""
 }
 
@@ -429,55 +875,50 @@ function extractGPA(text: string): string {
 // ─── Experience Extraction ──────────────────────────────────────────────────
 
 function extractExperience(sections: Record<string, string[]>): Experience[] {
-  const expLines = [
-    ...(sections["experience"] ?? []),
-    ...(sections["work experience"] ?? []),
-    ...(sections["employment"] ?? []),
-    ...(sections["work history"] ?? []),
-  ]
-
+  const expLines = mergeSectionLines(sections, ["experience"])
   if (expLines.length === 0) return []
 
   const experiences: Experience[] = []
   const entries = splitIntoEntries(expLines)
 
   for (const entry of entries) {
-    const text = entry.join(" ")
-    const dates = extractDates(text)
-    const dateRangeMatch = text.match(DATE_RANGE_REGEX) || text.match(YEAR_ONLY_RANGE)
-    const isCurrent = /present|current|now/i.test(text)
+    const header = entry[0]?.trim() ?? ""
+    const rest = entry.slice(1)
+    const joined = entry.join(" ")
 
-    const position = extractPosition(text)
-    const company = extractCompany(text, position)
-    const location = extractExpLocation(text, position, company)
+    const dateInfo = extractDateRange(joined)
+    const fields = parseEntryFields(header)
 
-    const descLines = entry.filter(
+    let position = fields.position
+    let company = fields.company
+    if (!position) position = extractPosition(joined)
+    if (!company) company = extractCompany(joined, position)
+
+    const location = fields.location || extractExpLocation(joined, position, company)
+    const isCurrent = !!dateInfo?.current || /present|current|now/i.test(joined)
+
+    const descLines = rest.filter(
       (l) =>
-        !l.includes(position) &&
-        !l.includes(company) &&
         l.trim().length > 0 &&
-        !l.match(/^\d{4}/)
+        !isBullet(l) &&
+        !isDateOnlyLine(l) &&
+        !isLocationSegment(l) &&
+        l.trim() !== company &&
+        !/^[\s\-–—_=]+$/.test(l)
     )
+    const description = descLines.join(" ").trim()
+    const highlights = rest.filter(isBullet).map(stripBullet)
 
-    const description = descLines
-      .filter((l) => !l.startsWith("•") && !l.startsWith("-") && !l.startsWith("*") && !l.startsWith("·"))
-      .join(" ")
-      .trim()
-
-    const highlights = descLines
-      .filter((l) => l.startsWith("•") || l.startsWith("-") || l.startsWith("*") || l.startsWith("·"))
-      .map((l) => l.replace(/^[•\-*·]\s*/, "").trim())
-
-    if (position || company) {
+    if (position || dateInfo || description || highlights.length > 0) {
       experiences.push({
-        company,
-        position,
+        company: company || "",
+        position: position || "",
         location,
-        startDate: dates[0] ?? "",
-        endDate: isCurrent ? "Present" : (dates[1] ?? ""),
+        startDate: dateInfo?.start ?? "",
+        endDate: isCurrent ? "Present" : (dateInfo?.end ?? ""),
         current: isCurrent,
-        description: description || `Role at ${company || "unknown company"}`,
-        highlights: highlights.length > 0 ? highlights : [description].filter(Boolean),
+        description,
+        highlights,
       })
     }
   }
@@ -486,112 +927,124 @@ function extractExperience(sections: Record<string, string[]>): Experience[] {
 }
 
 function extractPosition(text: string): string {
-  const positions = [
-    "Software Engineer", "Software Developer", "Full Stack Developer",
-    "Frontend Developer", "Backend Developer", "DevOps Engineer",
-    "Data Scientist", "Data Analyst", "Data Engineer",
-    "Machine Learning Engineer", "AI Engineer", "ML Engineer",
-    "Cloud Engineer", "System Administrator", "Database Administrator",
-    "Product Manager", "Project Manager", "Scrum Master",
-    "QA Engineer", "Test Engineer", "Automation Engineer",
-    "Solutions Architect", "Technical Lead", "Engineering Manager",
-    "CTO", "CEO", "COO", "VP of Engineering", "Director",
-    "Senior Engineer", "Junior Engineer", "Lead Engineer",
-    "Intern", "Associate", "Analyst", "Consultant",
-  ]
-
   const lower = text.toLowerCase()
-  for (const pos of positions) {
-    if (lower.includes(pos.toLowerCase())) return pos
+  let best = ""
+  for (const pos of POSITIONS) {
+    if (lower.includes(pos.toLowerCase()) && pos.length > best.length) best = pos
   }
+  if (best) return best
 
-  const patterns = [
-    /(?:as|position|role)[:\s]*([^\n,]+)/i,
-    /^([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*(?:\s+(?:Engineer|Developer|Manager|Analyst|Designer|Lead|Director|Architect|Scientist|Consultant|Specialist|Coordinator|Associate)))/,
-  ]
+  const contextMatch = text.match(/\b(?:as|position|role)\b[:\s]*([^\n,|]+)/i)
+  if (contextMatch?.[1]) return contextMatch[1].trim().slice(0, 60)
 
-  for (const pattern of patterns) {
-    const match = text.match(pattern)
-    if (match?.[1]) return match[1].trim().slice(0, 60)
-  }
+  const roleMatch = text.match(
+    /^([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*\s+(?:Engineer|Developer|Manager|Analyst|Designer|Lead|Director|Architect|Scientist|Consultant|Specialist|Coordinator|Associate|Intern|Administrator|Head|Officer|Researcher))/
+  )
+  if (roleMatch?.[1]) return roleMatch[1].trim().slice(0, 60)
 
   return ""
 }
 
 function extractCompany(text: string, position: string): string {
-  const patterns = [
-    /(?:at|@|company|org(?:anization)?)[:\s]*([^\n,]+)/i,
-    /(?:^|\s)([A-Z][\w\s&'.]+(?:Inc|LLC|Corp|Co|Ltd|GmbH|SA|AG|Pte|Ltd|Technologies|Solutions|Labs|Studio|Group|Partners|Associates))/,
-  ]
+  let t = text
+  if (position) t = t.split(position).join(" ")
 
+  const patterns = [
+    /(?:\bat\b|@|\bcompany\b|\borg(?:anization)?\b)[:\s]*([^\n,|]+)/i,
+    /([A-Z][\w\s&'.]+(?:Inc|LLC|Corp|Co|Ltd|GmbH|SA|AG|Pte|Technologies|Solutions|Labs|Studio|Group|Partners|Associates|Systems|Services|Industries)\.?)/,
+  ]
   for (const pattern of patterns) {
-    const match = text.match(pattern)
+    const match = t.match(pattern)
     if (match?.[1]) {
       const company = match[1].trim()
       if (company.length > 1 && company !== position && !company.match(/^\d/)) return company
     }
   }
-
-  const words = text.split(/\s+/)
-  const posIdx = words.findIndex((w) => position.toLowerCase().includes(w.toLowerCase()))
-  if (posIdx > 0) {
-    const before = words.slice(0, posIdx).join(" ").replace(/[,|]/g, "").trim()
-    if (before.length > 1 && before.length < 50) return before
-  }
-
   return ""
 }
 
 function extractExpLocation(text: string, position: string, company: string): string {
   let cleaned = text
-  if (position) cleaned = cleaned.replace(position, "")
-  if (company) cleaned = cleaned.replace(company, "")
-  cleaned = cleaned.replace(DATE_RANGE_REGEX, "").replace(DATE_REGEX, "")
+  if (position) cleaned = cleaned.split(position).join(" ")
+  if (company) cleaned = cleaned.split(company).join(" ")
+  cleaned = cleaned.replace(/\b(?:present|current|now)\b/gi, "")
 
-  const locationMatch = cleaned.match(
-    /(?:in|located in|location)[:\s]*([^\n,]+)|([A-Z][a-z]+(?:\s[A-Z][a-z]+)?,\s*[A-Z]{2})/
+  const dateFree = cleaned.replace(
+    /\b(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\s*\d{4}|\d{1,2}\s*[/.-]\s*\d{4}|\d{4})(?!\d)/gi,
+    ""
+  )
+
+  const locationMatch = dateFree.match(
+    /(?:located in|based in|\blocation\b)[:\s]*([^\n,|]+)|([A-Z][a-zA-Z.' ]+,\s*[A-Z]{2,})/
   )
   return locationMatch?.[1]?.trim() ?? locationMatch?.[2]?.trim() ?? ""
 }
 
 // ─── Skills Extraction ──────────────────────────────────────────────────────
 
-function extractSkills(text: string, sections: Record<string, string[]>): SkillCategory[] {
-  const skillLines = [
-    ...(sections["skills"] ?? []),
-    ...(sections["technical skills"] ?? []),
-    ...(sections["core competencies"] ?? []),
-    ...(sections["technologies"] ?? []),
-  ]
+function extractSkills(sections: Record<string, string[]>): SkillCategory[] {
+  const skillLines = mergeSectionLines(sections, ["skills"])
+  if (skillLines.length === 0) return []
 
-  const allSkillText = skillLines.join(" ") + " " + text
+  const cleanedLines = skillLines.map((l) =>
+    l.replace(/^\s*[A-Za-z][A-Za-z &/.-]*:\s*/, "")
+  )
+  const sectionText = cleanedLines.join(" ")
 
   const categories: SkillCategory[] = []
+  const foundNames = new Set<string>()
 
   for (const [category, db] of Object.entries(TECHNICAL_SKILLS_DB)) {
     const found: SkillItem[] = []
-    const lowerText = allSkillText.toLowerCase()
-
     for (const skill of db) {
-      const regex = new RegExp(`\\b${skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i")
-      if (regex.test(allSkillText)) {
-        const level = inferSkillLevel(lowerText, skill)
-        found.push({ name: skill, level })
+      const regex = new RegExp(`\\b${escapeRegex(skill)}\\b`, "i")
+      if (regex.test(sectionText)) {
+        found.push({ name: skill, level: inferSkillLevel(sectionText, skill) })
+        foundNames.add(skill.toLowerCase())
       }
     }
-
     if (found.length > 0) {
       categories.push({ category, skills: found })
     }
   }
 
-  const foundSkills = new Set(
-    categories.flatMap((c) => c.skills.map((s) => s.name.toLowerCase()))
-  )
+  const rawTokens = new Set<string>()
+  for (const line of cleanedLines) {
+    let remaining = line
+    for (const name of foundNames) {
+      remaining = remaining.replace(new RegExp(`\\b${escapeRegex(name)}\\b`, "gi"), " ")
+    }
+    if (remaining.trim().length === 0) continue
+    const tokens = /[,;|/•\-*·]/.test(remaining)
+      ? remaining.split(/[,;|/•\-*·\n]+/)
+      : remaining.split(/\s+/)
+    for (const t of tokens) {
+      const clean = t.trim().replace(/^[•\-*·]+/, "")
+      if (
+        clean.length > 1 &&
+        clean.length < 40 &&
+        !/^\d/.test(clean) &&
+        !/^(?:and|with|the|using|of|in|at|on)$/i.test(clean)
+      ) {
+        rawTokens.add(clean)
+      }
+    }
+  }
 
+  if (rawTokens.size > 0) {
+    categories.push({
+      category: "Additional Skills",
+      skills: [...rawTokens].map((name) => ({ name, level: "intermediate" as const })),
+    })
+  }
+
+  const allSectionsText = SECTION_KEYS.flatMap((k) => sections[k] ?? []).join(" ")
   const softFound: SkillItem[] = []
   for (const skill of SOFT_SKILLS) {
-    if (allSkillText.toLowerCase().includes(skill.toLowerCase()) && !foundSkills.has(skill.toLowerCase())) {
+    if (
+      allSectionsText.toLowerCase().includes(skill.toLowerCase()) &&
+      !foundNames.has(skill.toLowerCase())
+    ) {
       softFound.push({ name: skill, level: "intermediate" })
     }
   }
@@ -599,36 +1052,45 @@ function extractSkills(text: string, sections: Record<string, string[]>): SkillC
     categories.push({ category: "Soft Skills", skills: softFound })
   }
 
-  if (skillLines.length > 0 && categories.length === 0) {
-    const rawSkills = skillLines
-      .join(" ")
-      .split(/[,;|•\-*·]/)
-      .map((s) => s.trim())
-      .filter((s) => s.length > 1 && s.length < 50)
-
-    if (rawSkills.length > 0) {
-      categories.push({
-        category: "Technical Skills",
-        skills: rawSkills.map((s) => ({ name: s, level: "intermediate" as const })),
-      })
-    }
-  }
-
   return categories
 }
 
+function extractInferredSkills(
+  sections: Record<string, string[]>,
+  explicit: SkillCategory[]
+): string[] {
+  const explicitNames = new Set(explicit.flatMap((c) => c.skills.map((s) => s.name.toLowerCase())))
+
+  const otherKeys = ["header", ...SECTION_KEYS.filter((k) => k !== "skills")]
+  const otherText = mergeSectionLines(sections, otherKeys).join(" ")
+  if (otherText.trim().length === 0) return []
+
+  const inferred = new Set<string>()
+  for (const db of Object.values(TECHNICAL_SKILLS_DB)) {
+    for (const skill of db) {
+      const regex = new RegExp(`\\b${escapeRegex(skill)}\\b`, "i")
+      if (regex.test(otherText) && !explicitNames.has(skill.toLowerCase())) {
+        inferred.add(skill)
+      }
+    }
+  }
+
+  return [...inferred]
+}
+
 function inferSkillLevel(text: string, skill: string): SkillItem["level"] {
+  const skillEsc = escapeRegex(skill)
   const expertPatterns = [
-    new RegExp(`expert.*${skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"),
-    new RegExp(`${skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}.*expert`, "i"),
-    new RegExp(`advanced.*${skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"),
-    new RegExp(`${skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}.*advanced`, "i"),
-    new RegExp(`proficient.*${skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"),
+    new RegExp(`expert.{0,40}${skillEsc}`, "i"),
+    new RegExp(`${skillEsc}.{0,40}expert`, "i"),
+    new RegExp(`advanced.{0,40}${skillEsc}`, "i"),
+    new RegExp(`${skillEsc}.{0,40}advanced`, "i"),
+    new RegExp(`proficient.{0,40}${skillEsc}`, "i"),
   ]
   const beginnerPatterns = [
-    new RegExp(`beginner.*${skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"),
-    new RegExp(`familiar.*${skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"),
-    new RegExp(`basic.*${skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"),
+    new RegExp(`beginner.{0,40}${skillEsc}`, "i"),
+    new RegExp(`familiar.{0,40}${skillEsc}`, "i"),
+    new RegExp(`basic.{0,40}${skillEsc}`, "i"),
   ]
 
   for (const p of expertPatterns) if (p.test(text)) return "expert"
@@ -639,12 +1101,7 @@ function inferSkillLevel(text: string, skill: string): SkillItem["level"] {
 // ─── Projects Extraction ────────────────────────────────────────────────────
 
 function extractProjects(sections: Record<string, string[]>): Project[] {
-  const projectLines = [
-    ...(sections["projects"] ?? []),
-    ...(sections["key projects"] ?? []),
-    ...(sections["notable projects"] ?? []),
-  ]
-
+  const projectLines = mergeSectionLines(sections, ["projects"])
   if (projectLines.length === 0) return []
 
   const projects: Project[] = []
@@ -652,24 +1109,31 @@ function extractProjects(sections: Record<string, string[]>): Project[] {
 
   for (const entry of entries) {
     const text = entry.join(" ")
-    const name = entry[0]?.replace(/^[•\-*·]\s*/, "").trim() ?? ""
-    const techMatch = text.match(/(?:technologies?|tech stack|built with|using|tools?)[:\s]*([^\n]+)/i)
+    const name = (entry[0] ? stripBullet(entry[0]) : "").split("|")[0].trim() ?? ""
+    const techMatch = text.match(/(?:technolog(?:y|ies)|tech stack|built with|using|tools?)[:\s]*([^\n|]+)/i)
     const technologies = techMatch
       ? techMatch[1].split(/[,;|&]/).map((t) => t.trim()).filter(Boolean)
       : []
     const urlMatch = text.match(URL_REGEX)
-    const url = urlMatch?.[0] ?? undefined
-    const githubMatch = text.match(/github\.com\/[^\s]+/i)
-    const github = githubMatch?.[0] ? "https://" + githubMatch[0].replace(/^https?:\/\//, "") : undefined
+    const url = urlMatch?.[0].replace(/[.,;)\]}]+$/, "") ?? undefined
+    const githubMatch = text.match(/github\.com\/[^\s,|]+/i)
+    const github = githubMatch?.[0]
+      ? "https://" + githubMatch[0].replace(/^https?:\/\//, "").replace(/[.,;)\]}]+$/, "")
+      : undefined
 
-    const descStart = entry.findIndex((l) =>
-      l.includes("description") || l.includes("about") || (l.length > 30 && !l.startsWith("•") && !l.startsWith("-"))
+    const descStart = entry.findIndex(
+      (l) =>
+        !isBullet(l) &&
+        !isDateOnlyLine(l) &&
+        l !== entry[0] &&
+        (l.includes("description") || l.includes("about") || l.length > 30)
     )
-    const description = descStart >= 0 ? entry[descStart].trim() : entry.slice(1).join(" ").trim()
-
-    const highlights = entry
-      .filter((l) => l.startsWith("•") || l.startsWith("-") || l.startsWith("*") || l.startsWith("·"))
-      .map((l) => l.replace(/^[•\-*·]\s*/, "").trim())
+    const highlights = entry.filter(isBullet).map(stripBullet)
+    const description =
+      (descStart >= 0
+        ? stripBullet(entry[descStart]).trim()
+        : entry.slice(1).filter((l) => !isBullet(l)).join(" ").trim()) ||
+      highlights.join(" ").trim()
 
     if (name && name.length < 100) {
       projects.push({
@@ -689,12 +1153,7 @@ function extractProjects(sections: Record<string, string[]>): Project[] {
 // ─── Certifications Extraction ──────────────────────────────────────────────
 
 function extractCertifications(sections: Record<string, string[]>): Certification[] {
-  const certLines = [
-    ...(sections["certifications"] ?? []),
-    ...(sections["certificates"] ?? []),
-    ...(sections["licenses"] ?? []),
-  ]
-
+  const certLines = mergeSectionLines(sections, ["certifications"])
   if (certLines.length === 0) return []
 
   const certs: Certification[] = []
@@ -702,10 +1161,10 @@ function extractCertifications(sections: Record<string, string[]>): Certificatio
 
   for (const entry of entries) {
     const text = entry.join(" ")
-    const name = entry[0]?.replace(/^[•\-*·]\s*/, "").trim() ?? ""
+    const name = (entry[0] ? stripBullet(entry[0]) : "").split("|")[0].trim() ?? ""
     const issuerPatterns = [
-      /(?:by|from|issued by|issuer)[:\s]*([^\n,]+)/i,
-      /(?:AWS|Google|Microsoft|Meta|Oracle|IBM|Cisco|CompTIA|Coursera|Udemy|edX|Pluralsight)/i,
+      /(?:issued by|\bby\b|\bfrom\b|\bissuer\b)[:\s]*([^\n,|]+)/i,
+      /(AWS|Google|Microsoft|Meta|Oracle|IBM|Cisco|CompTIA|Coursera|Udemy|edX|Pluralsight|LinkedIn Learning|Scrum Alliance|PMI)/i,
     ]
     let issuer = ""
     for (const pattern of issuerPatterns) {
@@ -716,15 +1175,15 @@ function extractCertifications(sections: Record<string, string[]>): Certificatio
       }
     }
 
-    const dates = extractDates(text)
+    const dateInfo = extractDateRange(text)
     const urlMatch = text.match(URL_REGEX)
-    const expiryMatch = text.match(/(?:expires?|valid until|expiry)[:\s]*([^\n,]+)/i)
+    const expiryMatch = text.match(/(?:expires?|valid until|expiry)[:\s]*([^\n,|]+)/i)
 
     if (name && name.length < 120) {
       certs.push({
         name,
         issuer,
-        date: dates[0] ?? "",
+        date: dateInfo?.start ?? "",
         url: urlMatch?.[0],
         expiryDate: expiryMatch?.[1]?.trim(),
       })
@@ -737,20 +1196,97 @@ function extractCertifications(sections: Record<string, string[]>): Certificatio
 // ─── Achievements Extraction ────────────────────────────────────────────────
 
 function extractAchievements(sections: Record<string, string[]>): string[] {
-  const lines = [
-    ...(sections["achievements"] ?? []),
-    ...(sections["accomplishments"] ?? []),
-    ...(sections["awards"] ?? []),
-    ...(sections["honors"] ?? []),
-  ]
+  const lines = mergeSectionLines(sections, ["achievements", "awards"])
+  return collectLines(lines)
+}
 
+function extractAwards(sections: Record<string, string[]>): string[] {
+  const lines = mergeSectionLines(sections, ["awards"])
+  return collectLines(lines)
+}
+
+function collectLines(lines: string[]): string[] {
   return lines
-    .filter((l) => l.trim().length > 5)
-    .map((l) => l.replace(/^[•\-*·]\s*/, "").trim())
+    .filter((l) => l.trim().length > 5 && !/^[\s\-–—_=]+$/.test(l))
+    .map((l) => (isBullet(l) ? stripBullet(l) : l.trim()))
     .filter(Boolean)
 }
 
-// ─── Languages Extraction ───────────────────────────────────────────────────
+// ─── Internships Extraction ─────────────────────────────────────────────────
+
+function extractInternships(
+  sections: Record<string, string[]>,
+  text: string
+): Experience[] {
+  const internLines = mergeSectionLines(sections, ["internships"])
+  const entries: Experience[] = []
+
+  if (internLines.length > 0) {
+    const blocks = splitIntoEntries(internLines)
+    for (const block of blocks) {
+      const header = block[0]?.trim() ?? ""
+      const joined = block.join(" ")
+      const dateInfo = extractDateRange(joined)
+      const fields = parseEntryFields(header)
+      const position = fields.position || extractPosition(joined) || "Intern"
+      const company = fields.company || extractCompany(joined, position)
+      const isCurrent = !!dateInfo?.current || /present|current|now/i.test(joined)
+      const highlights = block.filter(isBullet).map(stripBullet)
+      const description = block
+        .filter((l) => !isBullet(l) && !isDateOnlyLine(l) && l.trim() !== header)
+        .join(" ")
+        .trim()
+        .slice(0, 300)
+
+      if (company || position) {
+        entries.push({
+          company,
+          position,
+          location: fields.location,
+          startDate: dateInfo?.start ?? "",
+          endDate: isCurrent ? "Present" : (dateInfo?.end ?? ""),
+          current: isCurrent,
+          description,
+          highlights,
+        })
+      }
+    }
+  }
+
+  if (entries.length === 0 && /\bintern\b|\binternship\b|\binterned\b/i.test(text)) {
+    const matched = (text.match(/(?:^|\n)([^\n]*\b(?:intern|internship|interned)\b[^\n]*)/gi) ?? [])
+      .slice(0, 6)
+    for (const line of matched) {
+      const clean = line.replace(/^[\s•\-*·]+/, "").trim()
+      if (clean.length > 5) {
+        entries.push({
+          company: "",
+          position: "Intern",
+          location: "",
+          startDate: "",
+          endDate: "",
+          current: false,
+          description: clean.slice(0, 300),
+          highlights: [],
+        })
+      }
+    }
+  }
+
+  return entries
+}
+
+// ─── Volunteer / Leadership / Languages / Publications ──────────────────────
+
+function extractVolunteer(sections: Record<string, string[]>): string[] {
+  const lines = mergeSectionLines(sections, ["volunteer"])
+  return collectLines(lines)
+}
+
+function extractLeadership(sections: Record<string, string[]>): string[] {
+  const lines = mergeSectionLines(sections, ["leadership"])
+  return collectLines(lines)
+}
 
 function extractLanguages(sections: Record<string, string[]>, text: string): string[] {
   const langLines = sections["languages"] ?? []
@@ -774,81 +1310,90 @@ function extractLanguages(sections: Record<string, string[]>, text: string): str
 
   const found: string[] = []
   const lower = text.toLowerCase()
-
   for (const lang of knownLanguages) {
     if (lower.includes(lang.toLowerCase())) found.push(lang)
   }
-
   return found
 }
 
-// ─── Publications Extraction ────────────────────────────────────────────────
-
 function extractPublications(sections: Record<string, string[]>): string[] {
-  const lines = [
-    ...(sections["publications"] ?? []),
-    ...(sections["papers"] ?? []),
-    ...(sections["research"] ?? []),
-  ]
-
-  return lines
-    .filter((l) => l.trim().length > 10)
-    .map((l) => l.replace(/^[•\-*·]\s*/, "").trim())
-    .filter(Boolean)
+  const lines = mergeSectionLines(sections, ["publications"])
+  return collectLines(lines)
 }
 
-// ─── Utility Helpers ────────────────────────────────────────────────────────
+// ─── Entry Splitting ────────────────────────────────────────────────────────
 
-function extractDates(text: string): string[] {
-  const rangeMatch = text.match(DATE_RANGE_REGEX)
-  if (rangeMatch) {
-    const parts = rangeMatch[0].split(/[-–—to]+/i)
-    return parts.map((p) => p.trim())
+function currentEntryHasDate(entry: string[]): boolean {
+  return entry.some((l) => extractDateRange(l) !== null)
+}
+
+function isEntryHeaderLine(line: string): boolean {
+  if (isBullet(line)) return false
+  const trimmed = line.trim()
+  if (trimmed.length > 90) return false
+
+  if (trimmed.includes("|")) {
+    return !isDateOnlyLine(trimmed)
   }
 
-  const singleDates = text.match(DATE_REGEX) ?? []
-  return singleDates
+  const range = extractDateRange(trimmed)
+  if (range && range.end) {
+    return !isDateOnlyLine(trimmed)
+  }
+
+  return isRoleLine(trimmed)
 }
 
 function splitIntoEntries(lines: string[]): string[][] {
   const entries: string[][] = []
   let current: string[] = []
 
-  for (const line of lines) {
-    const trimmed = line.trim()
-    if (!trimmed) {
-      if (current.length > 0) {
-        entries.push(current)
-        current = []
-      }
-      continue
-    }
-
-    const isEntryStart =
-      (trimmed.match(/^[A-Z]/) &&
-        (trimmed.includes(" - ") ||
-          trimmed.includes(" | ") ||
-          trimmed.match(DATE_RANGE_REGEX) ||
-          trimmed.match(YEAR_ONLY_RANGE) ||
-          trimmed.match(/^\d{4}/) ||
-          trimmed.includes(" at ") ||
-          trimmed.includes(", ") && trimmed.length < 80)) ||
-      (trimmed.startsWith("•") || trimmed.startsWith("-") || trimmed.startsWith("*") || trimmed.startsWith("·"))
-
-    const hasDateInRange =
-      trimmed.match(DATE_RANGE_REGEX) || trimmed.match(YEAR_ONLY_RANGE)
-
-    if (isEntryStart && hasDateInRange && current.length > 0) {
+  const flush = () => {
+    if (current.length > 0) {
       entries.push(current)
-      current = [trimmed]
-    } else if (isEntryStart && current.length > 0 && current[0]?.match(/^[A-Z]/) && trimmed.match(/^[A-Z]/)) {
-      entries.push(current)
-      current = [trimmed]
-    } else {
-      current.push(trimmed)
+      current = []
     }
   }
 
-  if (current.length > 0) entries.push(current)
+  for (const raw of lines) {
+    const line = raw.trim()
+    if (!line) {
+      flush()
+      continue
+    }
+    if (isBullet(line)) {
+      current.push(line)
+      continue
+    }
+    if (isEntryHeaderLine(line)) {
+      if (isDateOnlyLine(line)) {
+        if (current.length > 0 && currentEntryHasDate(current)) flush()
+        current.push(line)
+      } else {
+        flush()
+        current = [line]
+      }
+      continue
+    }
+    current.push(line)
+  }
+
+  flush()
   return entries
 }
+
+// ─── Position Database ──────────────────────────────────────────────────────
+
+const POSITIONS = [
+  "Software Engineer", "Software Developer", "Full Stack Developer",
+  "Frontend Developer", "Backend Developer", "DevOps Engineer",
+  "Data Scientist", "Data Analyst", "Data Engineer",
+  "Machine Learning Engineer", "AI Engineer", "ML Engineer",
+  "Cloud Engineer", "System Administrator", "Database Administrator",
+  "Product Manager", "Project Manager", "Scrum Master",
+  "QA Engineer", "Test Engineer", "Automation Engineer",
+  "Solutions Architect", "Technical Lead", "Engineering Manager",
+  "CTO", "CEO", "COO", "VP of Engineering", "Director",
+  "Senior Engineer", "Junior Engineer", "Lead Engineer",
+  "Intern", "Associate", "Analyst", "Consultant",
+]

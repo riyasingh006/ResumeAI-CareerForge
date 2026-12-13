@@ -81,17 +81,17 @@ export function CoverLetterPreview({
     >
       <Card>
         <div className="flex items-center justify-between px-6 py-3 border-b">
-          <h3 className="font-semibold">Generated Cover Letter</h3>
+          <h3 className="font-semibold">{"Generated Cover Letter"}</h3>
           <div className="flex items-center gap-1.5">
             {isEditing ? (
               <>
                 <Button variant="outline" size="sm" onClick={() => setIsEditing(false)}>
                   <X className="h-3.5 w-3.5 mr-1" />
-                  Cancel
+                  {"Cancel"}
                 </Button>
                 <Button size="sm" onClick={handleSaveEdit}>
                   <Check className="h-3.5 w-3.5 mr-1" />
-                  Save
+                  {"Save"}
                 </Button>
               </>
             ) : (

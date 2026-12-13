@@ -7,10 +7,10 @@ export function cn(...inputs: ClassValue[]) {
 
 export function formatScore(score: number): string {
   if (score >= 90) return "Excellent"
-  if (score >= 75) return "Good"
-  if (score >= 60) return "Fair"
-  if (score >= 40) return "Needs Improvement"
-  return "Poor"
+  if (score >= 80) return "Strong"
+  if (score >= 70) return "Good"
+  if (score >= 60) return "Moderate"
+  return "Needs Improvement"
 }
 
 export function getScoreColor(score: number): string {

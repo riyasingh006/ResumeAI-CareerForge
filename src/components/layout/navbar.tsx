@@ -10,34 +10,40 @@ import {
   X,
   Sun,
   Moon,
-  LogOut,
-  Settings,
-  User,
+  Shield,
   ChevronDown,
   FileText,
-  Upload,
-  LayoutDashboard,
-  PenTool,
-  MessageSquare,
-  Target,
-  Shield,
+  User,
+  Settings,
+  LogOut,
 } from "lucide-react"
+import { useTheme } from "next-themes"
 import { cn } from "@/lib/utils"
+import { signOut } from "@/lib/auth-client"
 import { useAppStore } from "@/store"
+import { NAVIGATION_ITEMS, LOGOUT_ITEM } from "@/lib/navigation"
 
-const navLinks = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/upload", label: "Upload", icon: Upload },
-  { href: "/builder", label: "Builder", icon: FileText },
-  { href: "/cover-letter", label: "Cover Letter", icon: PenTool },
-  { href: "/interview", label: "Interview", icon: MessageSquare },
-  { href: "/skill-gap", label: "Skill Gap", icon: Target },
-]
+const navLabels: Record<string, string> = {
+  "nav.Dashboard": "Dashboard",
+  "nav.Upload Resume": "Upload",
+  "nav.Resume Builder": "Builder",
+  "nav.Cover Letter": "Cover Letter",
+  "nav.Interview Prep": "Interview",
+  "nav.Skill Gap": "Skill Gap",
+  "nav.Analytics": "Analytics",
+  "nav.Resources": "Resources",
+  "nav.Profile": "Profile",
+  "nav.Settings": "Settings",
+  "nav.Help": "Help",
+  "nav.Log Out": "Log Out",
+  "nav.Admin Panel": "Admin Panel",
+}
 
 export default function Navbar() {
   const pathname = usePathname()
   const router = useRouter()
-  const { notifications, theme, setTheme, user, isAuthenticated, logout } = useAppStore()
+  const { notifications, user, isAuthenticated, logout } = useAppStore()
+  const { theme, setTheme } = useTheme()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
@@ -72,17 +78,12 @@ export default function Navbar() {
     return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [])
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark")
-  }, [theme])
-
   const toggleTheme = () => {
-    const next = theme === "dark" ? "light" : "dark"
-    setTheme(next)
-    document.documentElement.classList.toggle("dark", next === "dark")
+    setTheme(theme === "dark" ? "light" : "dark")
   }
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await signOut()
     logout()
     router.push("/")
   }
@@ -104,57 +105,43 @@ export default function Navbar() {
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
         scrolled
-          ? "bg-white/70 dark:bg-black/70 backdrop-blur-xl border-b border-gray-200/50 dark:border-white/10 shadow-lg shadow-black/5"
-          : "bg-white/80 dark:bg-black/60 backdrop-blur-md"
+          ? "bg-white/80 dark:bg-black/80 backdrop-blur-xl border-b border-gray-200/60 dark:border-white/[0.08] shadow-[0_1px_3px_0_rgba(0,0,0,0.04)] dark:shadow-[0_1px_3px_0_rgba(0,0,0,0.2)]"
+          : "bg-white/60 dark:bg-black/50 backdrop-blur-md"
       )}
     >
-      <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
-          <div className="flex items-center gap-8">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 shadow-lg shadow-violet-500/25">
-                <FileText className="h-5 w-5 text-white" />
-              </div>
-              <span className="bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-xl font-bold text-transparent dark:from-violet-400 dark:to-indigo-400">
-                ResumeAI
-              </span>
-            </Link>
+      <nav className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+        <div className="flex h-[72px] items-center justify-between gap-6">
 
-            <div className="hidden lg:flex lg:items-center lg:gap-1">
-              {navLinks.map((link) => {
-                const isActive = pathname === link.href
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className={cn(
-                      "relative rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                      isActive
-                        ? "text-violet-600 dark:text-violet-400"
-                        : "text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/10"
-                    )}
-                  >
-                    <span className="relative z-10 flex items-center gap-1.5">
-                      <link.icon className="h-4 w-4" />
-                      {link.label}
-                    </span>
-                    {isActive && (
-                      <motion.div
-                        layoutId="navbar-indicator"
-                        className="absolute inset-0 rounded-lg bg-violet-50 dark:bg-violet-500/10"
-                        transition={{ type: "spring", stiffness: 350, damping: 30 }}
-                      />
-                    )}
-                  </Link>
-                )
-              })}
+          {/* ── Logo ── */}
+          <Link href="/" className="flex shrink-0 items-center gap-2.5 transition-opacity hover:opacity-80">
+            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 shadow-lg shadow-violet-500/20">
+              <FileText className="h-[18px] w-[18px] text-white" strokeWidth={2.2} />
+            </div>
+            <span className="bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-lg font-bold tracking-tight text-transparent dark:from-violet-400 dark:to-indigo-400">
+              ResumeAI
+            </span>
+          </Link>
+
+          {/* ── Center Text Banner ── */}
+          <div className="hidden min-w-0 flex-1 items-center justify-center px-2 md:flex md:px-4">
+            <div className="text-center">
+              <h1 className="text-[13px] font-bold leading-tight text-white sm:text-[15px] lg:text-[17px]">
+                Your resume opens doors, but your skills create opportunities.
+              </h1>
+              <p className="mt-0.5 text-[10px] font-normal leading-tight text-[#B9A0FF] sm:text-[11px] lg:text-[12px]">
+                Keep building, keep improving, and let ResumeAI guide your next step.
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          {/* ── Right Actions ── */}
+          <div className="flex shrink-0 items-center gap-1">
+
+            {/* Theme Toggle */}
             <button
               onClick={toggleTheme}
-              className="relative rounded-lg p-2 text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/10"
+              className="flex h-[40px] w-[40px] items-center justify-center rounded-lg text-gray-500 transition-all duration-200 hover:bg-gray-100/80 hover:text-gray-700 hover:translate-y-[-0.5px] dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-gray-200"
+              aria-label="Toggle theme"
             >
               <AnimatePresence mode="wait">
                 {theme === "dark" ? (
@@ -165,7 +152,7 @@ export default function Navbar() {
                     exit={{ rotate: 90, opacity: 0 }}
                     transition={{ duration: 0.2 }}
                   >
-                    <Sun className="h-5 w-5" />
+                    <Sun className="h-[18px] w-[18px]" />
                   </motion.div>
                 ) : (
                   <motion.div
@@ -175,26 +162,28 @@ export default function Navbar() {
                     exit={{ rotate: -90, opacity: 0 }}
                     transition={{ duration: 0.2 }}
                   >
-                    <Moon className="h-5 w-5" />
+                    <Moon className="h-[18px] w-[18px]" />
                   </motion.div>
                 )}
               </AnimatePresence>
             </button>
 
+            {/* Notification Bell */}
             <div className="relative" ref={notifRef}>
               <button
                 onClick={() => {
                   setNotifOpen(!notifOpen)
                   setProfileOpen(false)
                 }}
-                className="relative rounded-lg p-2 text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/10"
+                className="relative flex h-[40px] w-[40px] items-center justify-center rounded-lg text-gray-500 transition-all duration-200 hover:bg-gray-100/80 hover:text-gray-700 hover:translate-y-[-0.5px] dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-gray-200"
+                aria-label="Notifications"
               >
-                <Bell className="h-5 w-5" />
+                <Bell className="h-[18px] w-[18px]" />
                 {unreadCount > 0 && (
                   <motion.span
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
-                    className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-lg shadow-red-500/25"
+                    className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow-md shadow-red-500/25"
                   >
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </motion.span>
@@ -212,13 +201,13 @@ export default function Navbar() {
                   >
                     <div className="border-b border-gray-100 px-3 py-2 dark:border-white/10">
                       <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
-                        Notifications
+                        {"Search"}
                       </h3>
                     </div>
                     <div className="max-h-64 overflow-y-auto">
                       {notifications.length === 0 ? (
                         <p className="px-3 py-6 text-center text-sm text-gray-500 dark:text-gray-400">
-                          No notifications yet
+                          {"Guest User"}
                         </p>
                       ) : (
                         notifications.slice(0, 5).map((n) => (
@@ -244,6 +233,10 @@ export default function Navbar() {
               </AnimatePresence>
             </div>
 
+            {/* Divider */}
+            <div className="mx-1.5 hidden h-6 w-px bg-gray-200 dark:bg-white/[0.08] sm:block" />
+
+            {/* Profile */}
             {isAuthenticated ? (
               <div className="relative hidden sm:block" ref={profileRef}>
                 <button
@@ -251,14 +244,18 @@ export default function Navbar() {
                     setProfileOpen(!profileOpen)
                     setNotifOpen(false)
                   }}
-                  className="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-gray-100 dark:hover:bg-white/10"
+                  className="flex h-[40px] items-center gap-2 rounded-lg px-2 pr-1 transition-all duration-200 hover:bg-gray-100/80 hover:translate-y-[-0.5px] dark:hover:bg-white/[0.06]"
                 >
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 text-sm font-bold text-white">
-                    {initials}
+                  <div className="flex h-[32px] w-[32px] items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 text-xs font-bold text-white shadow-sm shadow-violet-500/20 ring-2 ring-white/80 dark:ring-black/20">
+                    {user?.avatar ? (
+                      <img src={user.avatar} alt={user.name || ""} className="h-full w-full object-cover" />
+                    ) : (
+                      initials
+                    )}
                   </div>
                   <ChevronDown
                     className={cn(
-                      "h-4 w-4 text-gray-500 transition-transform dark:text-gray-400",
+                      "h-3.5 w-3.5 text-gray-400 transition-transform duration-200 dark:text-gray-500",
                       profileOpen && "rotate-180"
                     )}
                   />
@@ -283,19 +280,19 @@ export default function Navbar() {
                       </div>
                       <div className="py-1">
                         {[
-                          { icon: User, label: "Dashboard", href: "/dashboard" },
-                          { icon: Settings, label: "Settings", href: "/settings" },
+                          { icon: User, labelKey: "nav.Dashboard", href: "/dashboard" },
+                          { icon: Settings, labelKey: "nav.Settings", href: "/settings" },
                           ...(user?.plan === "enterprise"
-                            ? [{ icon: Shield, label: "Admin", href: "/admin" }]
+                            ? [{ icon: Shield, labelKey: "nav.Admin Panel", href: "/admin" }]
                             : []),
                         ].map((item) => (
                           <Link
-                            key={item.label}
+                            key={item.labelKey}
                             href={item.href}
                             className="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5"
                           >
                             <item.icon className="h-4 w-4" />
-                            {item.label}
+                            {navLabels[item.labelKey] || item.labelKey}
                           </Link>
                         ))}
                       </div>
@@ -305,7 +302,7 @@ export default function Navbar() {
                           className="flex w-full items-center gap-2.5 px-4 py-2 text-sm text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
                         >
                           <LogOut className="h-4 w-4" />
-                          Logout
+                          {"Log Out"}
                         </button>
                       </div>
                     </motion.div>
@@ -335,9 +332,11 @@ export default function Navbar() {
               </div>
             )}
 
+            {/* Mobile Menu Button */}
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="rounded-lg p-2 text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/10 lg:hidden"
+              className="flex h-[40px] w-[40px] items-center justify-center rounded-lg text-gray-500 transition-all duration-200 hover:bg-gray-100/80 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-gray-200 lg:hidden"
+              aria-label="Toggle menu"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -345,6 +344,7 @@ export default function Navbar() {
         </div>
       </nav>
 
+      {/* ── Mobile Menu ── */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
@@ -355,7 +355,7 @@ export default function Navbar() {
             className="overflow-hidden border-t border-gray-200 bg-white/90 backdrop-blur-xl dark:border-white/10 dark:bg-black/90 lg:hidden"
           >
             <div className="space-y-1 px-4 py-3">
-              {navLinks.map((link) => {
+              {NAVIGATION_ITEMS.map((link) => {
                 const isActive = pathname === link.href
                 return (
                   <Link
@@ -364,12 +364,16 @@ export default function Navbar() {
                     className={cn(
                       "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                       isActive
-                        ? "bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400"
-                        : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/10"
+                        ? cn(link.activeBg, link.textColor)
+                        : cn(
+                            "text-gray-700 dark:text-gray-300",
+                            link.hoverBg,
+                            "hover:text-gray-900 dark:hover:text-white"
+                          )
                     )}
                   >
                     <link.icon className="h-5 w-5" />
-                    {link.label}
+                    {navLabels[link.label] || link.label}
                   </Link>
                 )
               })}
@@ -379,8 +383,8 @@ export default function Navbar() {
                     onClick={handleLogout}
                     className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
                   >
-                    <LogOut className="h-5 w-5" />
-                    Logout
+                    <LOGOUT_ITEM.icon className="h-5 w-5" />
+                    {navLabels[LOGOUT_ITEM.label] || LOGOUT_ITEM.label}
                   </button>
                 ) : (
                   <div className="flex gap-2">

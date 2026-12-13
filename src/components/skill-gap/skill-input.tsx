@@ -171,7 +171,7 @@ export function SkillInput({ skills, onChange }: SkillInputProps) {
               ) : search.length === 0 ? (
                 <div className="p-3">
                   <p className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                    Suggested Skills
+                    {"Suggested Skills"}
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {SUGGESTED_SKILLS.filter(
@@ -194,7 +194,7 @@ export function SkillInput({ skills, onChange }: SkillInputProps) {
                 </div>
               ) : (
                 <div className="p-4 text-center text-sm text-muted-foreground">
-                  No matching skills found. Press Enter to add &quot;{search}&quot;.
+                  {`No matching skills found. Press Enter to add "".`}
                 </div>
               )}
             </motion.div>
@@ -205,7 +205,7 @@ export function SkillInput({ skills, onChange }: SkillInputProps) {
       {skills.length > 0 && (
         <div className="space-y-2">
           <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-            Proficiency Levels
+            {"Proficiency Levels"}
           </p>
           <div className="grid gap-2 sm:grid-cols-2">
             {skills.map((skill) => (

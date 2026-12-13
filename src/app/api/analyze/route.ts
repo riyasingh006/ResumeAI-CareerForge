@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
 import { parseResume } from "@/lib/parsers/resume-parser"
-import { calculateATSScore } from "@/lib/scoring/ats-engine"
+import { analyzeResume as runDeterministicAnalysis, matchJobDescription as runDeterministicMatch } from "@/lib/ats"
+import { enrichResume } from "@/lib/ats/ai"
+import { getGeminiEvidence } from "@/lib/ats/gemini-evidence"
 import type { ResumeData } from "@/types"
 
 const RATE_LIMIT = new Map<string, { count: number; resetAt: number }>()
@@ -63,7 +65,14 @@ export async function POST(request: NextRequest) {
     }
 
     const parsed: ResumeData = parseResume(resumeText)
-    const atsScore = await calculateATSScore(parsed, jobDescription)
+    const enriched = await enrichResume(parsed, jobDescription)
+    const atsScore = enriched?.score ?? runDeterministicAnalysis(parsed, jobDescription)
+    const jobMatch = jobDescription ? enriched?.match ?? runDeterministicMatch(parsed, jobDescription) : undefined
+
+    const geminiEvidence = await getGeminiEvidence(resumeText, jobDescription)
+    if (geminiEvidence) {
+      atsScore.geminiEvidence = geminiEvidence
+    }
 
     return NextResponse.json(
       {
@@ -71,6 +80,7 @@ export async function POST(request: NextRequest) {
         data: {
           resume: parsed,
           atsScore,
+          ...(jobMatch ? { jobMatch } : {}),
         },
       },
       { status: 200, headers }

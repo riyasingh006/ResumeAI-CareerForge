@@ -43,6 +43,7 @@ function getImportanceColor(importance: KeywordDensity["importance"]): string {
 }
 
 export function JobMatchPanel({ match }: JobMatchPanelProps) {
+
   const chartData = match.keywordDensity.slice(0, 12).map((kd) => ({
     name: kd.keyword.length > 12 ? kd.keyword.slice(0, 10) + "..." : kd.keyword,
     fullName: kd.keyword,
@@ -54,7 +55,7 @@ export function JobMatchPanel({ match }: JobMatchPanelProps) {
     <div className="space-y-8">
       <div className="flex items-center gap-2">
         <Target className="h-5 w-5 text-primary" />
-        <h3 className="text-lg font-semibold">Job Match Analysis</h3>
+        <h3 className="text-lg font-semibold">{"Job Match Analysis"}</h3>
       </div>
 
       <div className="grid gap-6 md:grid-cols-3">
@@ -67,7 +68,7 @@ export function JobMatchPanel({ match }: JobMatchPanelProps) {
             <CardContent className="flex flex-col items-center p-6">
               <CircularScore
                 score={match.matchPercentage}
-                label="Job Match"
+                label={"Job Match"}
                 size={140}
                 strokeWidth={10}
               />
@@ -84,7 +85,7 @@ export function JobMatchPanel({ match }: JobMatchPanelProps) {
             <CardContent className="flex flex-col items-center p-6">
               <CircularScore
                 score={match.atsCompatibility}
-                label="ATS Compatibility"
+                label={"ATS Compatibility"}
                 size={140}
                 strokeWidth={10}
               />
@@ -101,7 +102,7 @@ export function JobMatchPanel({ match }: JobMatchPanelProps) {
             <CardContent className="flex flex-col items-center p-6">
               <CircularScore
                 score={match.interviewProbability}
-                label="Interview Probability"
+                label={"Interview Probability"}
                 size={140}
                 strokeWidth={10}
               />
@@ -121,7 +122,7 @@ export function JobMatchPanel({ match }: JobMatchPanelProps) {
         >
           <h4 className="flex items-center gap-2 text-sm font-semibold">
             <AlertCircle className="h-4 w-4 text-orange-500" />
-            Missing Keywords
+            {"Missing Keywords"}
           </h4>
           <div className="flex flex-wrap gap-2">
             {match.missingKeywords.map((kw, i) => (
@@ -149,7 +150,7 @@ export function JobMatchPanel({ match }: JobMatchPanelProps) {
         >
           <h4 className="flex items-center gap-2 text-sm font-semibold">
             <Zap className="h-4 w-4 text-yellow-500" />
-            Missing Skills
+            {"Missing Skills"}
           </h4>
           <div className="flex flex-wrap gap-2">
             {match.missingSkills.map((skill, i) => (
@@ -177,7 +178,7 @@ export function JobMatchPanel({ match }: JobMatchPanelProps) {
         >
           <h4 className="flex items-center gap-2 text-sm font-semibold">
             <BarChart3 className="h-4 w-4 text-blue-500" />
-            Keyword Density
+            {"Keyword Density"}
           </h4>
           <div className="rounded-xl border bg-card p-4">
             <ResponsiveContainer width="100%" height={280}>
@@ -199,7 +200,7 @@ export function JobMatchPanel({ match }: JobMatchPanelProps) {
                         <div className="rounded-lg border bg-background p-2 shadow-lg">
                           <p className="text-sm font-medium">{data.fullName}</p>
                           <p className="text-xs text-muted-foreground">
-                            Count: {data.count} | Importance: {data.importance}
+                            {"Count"}: {data.count} | {"Importance"}: {data.importance}
                           </p>
                         </div>
                       )
@@ -230,7 +231,7 @@ export function JobMatchPanel({ match }: JobMatchPanelProps) {
       >
         <h4 className="flex items-center gap-2 text-sm font-semibold">
           <TrendingUp className="h-4 w-4 text-emerald-500" />
-          AI Suggestions
+          {"AI Suggestions"}
         </h4>
         <ul className="space-y-2">
           {match.suggestions.map((suggestion, i) => (
@@ -257,7 +258,7 @@ export function JobMatchPanel({ match }: JobMatchPanelProps) {
         >
           <h4 className="flex items-center gap-2 text-sm font-semibold">
             <ListChecks className="h-4 w-4 text-primary" />
-            Improvement Plan
+            {"Improvement Plan"}
           </h4>
           <div className="space-y-3">
             {match.improvementPlan.map((step, i) => (

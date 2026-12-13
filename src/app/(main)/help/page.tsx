@@ -21,15 +21,6 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
-const helpCategories = [
-  { icon: HelpCircle, label: "FAQ", description: "Frequently asked questions", color: "from-violet-500 to-purple-500" },
-  { icon: Mail, label: "Contact Us", description: "Get in touch with our team", color: "from-blue-500 to-cyan-400" },
-  { icon: Bug, label: "Bug Report", description: "Report an issue", color: "from-red-500 to-orange-400" },
-  { icon: Lightbulb, label: "Feature Request", description: "Suggest a new feature", color: "from-amber-500 to-yellow-400" },
-  { icon: BookOpen, label: "Documentation", description: "Read the docs", color: "from-emerald-500 to-teal-400" },
-  { icon: Users, label: "Community", description: "Join our community", color: "from-pink-500 to-rose-400" },
-]
-
 const faqItems = [
   {
     question: "How does the ATS score analysis work?",
@@ -72,12 +63,6 @@ const pastTickets = [
   { id: "TK-1031", subject: "Export resume as LaTeX", status: "Resolved", date: "2025-01-08", category: "Feature" },
 ]
 
-const statusConfig = {
-  Open: { color: "bg-blue-500/15 text-blue-400 border-blue-500/20", icon: AlertCircle },
-  "In Progress": { color: "bg-amber-500/15 text-amber-400 border-amber-500/20", icon: Clock },
-  Resolved: { color: "bg-emerald-500/15 text-emerald-400 border-emerald-500/20", icon: CheckCircle2 },
-}
-
 const stagger = {
   hidden: { opacity: 0 },
   show: { opacity: 1, transition: { staggerChildren: 0.06 } },
@@ -93,6 +78,15 @@ export default function HelpPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null)
   const [contactForm, setContactForm] = useState({ name: "", email: "", category: "General", message: "" })
   const [formSubmitted, setFormSubmitted] = useState(false)
+
+  const helpCategories = [
+    { icon: HelpCircle, label: "FAQ", description: "Frequently asked questions", color: "from-violet-500 to-purple-500" },
+    { icon: Mail, label: "Contact Us", description: "Get in touch with our team", color: "from-blue-500 to-cyan-400" },
+    { icon: Bug, label: "Bug Report", description: "Report an issue", color: "from-red-500 to-orange-400" },
+    { icon: Lightbulb, label: "Feature Request", description: "Suggest a new feature", color: "from-amber-500 to-yellow-400" },
+    { icon: BookOpen, label: "Documentation", description: "Read the docs", color: "from-emerald-500 to-teal-400" },
+    { icon: Users, label: "Community", description: "Join our community", color: "from-pink-500 to-rose-400" },
+  ]
 
   const filteredFaq = faqItems.filter(
     (item) =>
@@ -126,10 +120,10 @@ export default function HelpPage() {
           className="mb-8 text-center"
         >
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            Help & Support
+            {"Help & Support"}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Find answers, get help, or contact our team
+            {"Find answers, get help, or contact our team"}
           </p>
         </motion.div>
 
@@ -143,7 +137,7 @@ export default function HelpPage() {
             <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
-              placeholder="Search help articles..."
+              placeholder={"Search help articles..."}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full rounded-xl border border-white/20 bg-white/10 py-3.5 pl-11 pr-4 text-sm backdrop-blur-md placeholder:text-muted-foreground focus:border-violet-500/50 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-white/10 dark:bg-white/5"
@@ -180,9 +174,9 @@ export default function HelpPage() {
             className="overflow-hidden rounded-2xl border border-white/20 bg-white/10 backdrop-blur-md dark:border-white/10 dark:bg-white/5"
           >
             <div className="border-b border-white/10 px-6 py-4">
-              <h2 className="text-lg font-semibold">Frequently Asked Questions</h2>
+              <h2 className="text-lg font-semibold">{"Frequently Asked Questions"}</h2>
               <p className="mt-0.5 text-sm text-muted-foreground">
-                Quick answers to common questions
+                {"Quick answers to common questions"}
               </p>
             </div>
             <div className="divide-y divide-white/5">
@@ -232,9 +226,9 @@ export default function HelpPage() {
               className="overflow-hidden rounded-2xl border border-white/20 bg-white/10 backdrop-blur-md dark:border-white/10 dark:bg-white/5"
             >
               <div className="border-b border-white/10 px-6 py-4">
-                <h2 className="text-lg font-semibold">Contact Us</h2>
+                <h2 className="text-lg font-semibold">{"Contact Us"}</h2>
                 <p className="mt-0.5 text-sm text-muted-foreground">
-                  Send us a message and we&apos;ll get back to you
+                  {"Send us a message and we'll get back to you"}
                 </p>
               </div>
               <div className="p-6">
@@ -247,30 +241,30 @@ export default function HelpPage() {
                     <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15">
                       <CheckCircle2 className="h-8 w-8 text-emerald-500" />
                     </div>
-                    <h3 className="mb-1 text-lg font-semibold">Message Sent!</h3>
+                    <h3 className="mb-1 text-lg font-semibold">{"Message Sent!"}</h3>
                     <p className="text-sm text-muted-foreground">
-                      We&apos;ll get back to you within 24 hours.
+                      {"We'll get back to you within 24 hours."}
                     </p>
                   </motion.div>
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="help-name">Name</Label>
+                        <Label htmlFor="help-name">{"Name"}</Label>
                         <Input
                           id="help-name"
-                          placeholder="Your name"
+                          placeholder={"Your name"}
                           value={contactForm.name}
                           onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
                           required
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="help-email">Email</Label>
+                        <Label htmlFor="help-email">{"Email"}</Label>
                         <Input
                           id="help-email"
                           type="email"
-                          placeholder="you@example.com"
+                          placeholder={"you@example.com"}
                           value={contactForm.email}
                           onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
                           required
@@ -278,24 +272,24 @@ export default function HelpPage() {
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="help-category">Category</Label>
+                      <Label htmlFor="help-category">{"Category"}</Label>
                       <select
                         id="help-category"
                         value={contactForm.category}
                         onChange={(e) => setContactForm({ ...contactForm, category: e.target.value })}
                         className="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm backdrop-blur-md focus:border-violet-500/50 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-white/10 dark:bg-white/5"
                       >
-                        <option value="General">General Inquiry</option>
-                        <option value="Bug">Bug Report</option>
-                        <option value="Feature">Feature Request</option>
-                        <option value="Billing">Billing</option>
+                        <option value="General">{"General Inquiry"}</option>
+                        <option value="Bug">{"Bug Report"}</option>
+                        <option value="Feature">{"Feature Request"}</option>
+                        <option value="Billing">{"Billing"}</option>
                       </select>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="help-message">Message</Label>
+                      <Label htmlFor="help-message">{"Message"}</Label>
                       <textarea
                         id="help-message"
-                        placeholder="Describe your issue or question in detail..."
+                        placeholder={"Describe your issue or question in detail..."}
                         rows={5}
                         value={contactForm.message}
                         onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
@@ -308,7 +302,7 @@ export default function HelpPage() {
                       className="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700"
                     >
                       <Send className="mr-2 h-4 w-4" />
-                      Send Message
+                      {"Send Message"}
                     </Button>
                   </form>
                 )}
@@ -322,14 +316,20 @@ export default function HelpPage() {
               className="overflow-hidden rounded-2xl border border-white/20 bg-white/10 backdrop-blur-md dark:border-white/10 dark:bg-white/5"
             >
               <div className="border-b border-white/10 px-6 py-4">
-                <h2 className="text-lg font-semibold">Your Tickets</h2>
+                <h2 className="text-lg font-semibold">{"Your Tickets"}</h2>
                 <p className="mt-0.5 text-sm text-muted-foreground">
-                  Track your support requests
+                  {"Track your support requests"}
                 </p>
               </div>
               <div className="divide-y divide-white/5">
                 {pastTickets.map((ticket) => {
-                  const status = statusConfig[ticket.status as keyof typeof statusConfig]
+                  const statusConfig: Record<string, { color: string; icon: React.ElementType }> = {
+                    Open: { color: "bg-blue-500/15 text-blue-400 border-blue-500/20", icon: AlertCircle },
+                    "In Progress": { color: "bg-amber-500/15 text-amber-400 border-amber-500/20", icon: Clock },
+                    Resolved: { color: "bg-emerald-500/15 text-emerald-400 border-emerald-500/20", icon: CheckCircle2 },
+                  }
+                  const status = statusConfig[ticket.status]
+                  const StatusIcon = status.icon
                   return (
                     <div key={ticket.id} className="flex items-center gap-4 px-6 py-4 transition-colors hover:bg-white/5">
                       <FileText className="h-5 w-5 shrink-0 text-muted-foreground" />
@@ -342,7 +342,7 @@ export default function HelpPage() {
                         <p className="mt-0.5 truncate text-sm font-medium">{ticket.subject}</p>
                       </div>
                       <span className={`flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold ${status.color}`}>
-                        <status.icon className="h-3 w-3" />
+                        <StatusIcon className="h-3 w-3" />
                         {ticket.status}
                       </span>
                     </div>
@@ -356,11 +356,11 @@ export default function HelpPage() {
                     <Mail className="h-5 w-5 text-white" />
                   </div>
                   <div className="flex-1">
-                    <p className="text-sm font-semibold">Email Support</p>
+                    <p className="text-sm font-semibold">{"Email Support"}</p>
                     <p className="text-xs text-muted-foreground">support@resumeai.com</p>
                   </div>
                   <Button variant="ghost" size="sm" className="text-xs">
-                    Copy
+                    {"Copy"}
                   </Button>
                 </div>
               </div>

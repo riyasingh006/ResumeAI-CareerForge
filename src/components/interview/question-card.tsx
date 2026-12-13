@@ -22,55 +22,6 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 
-const categoryConfig: Record<
-  InterviewQuestion["category"],
-  { label: string; icon: React.ReactNode; color: string }
-> = {
-  technical: {
-    label: "Technical",
-    icon: <Code className="h-3.5 w-3.5" />,
-    color: "bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/20",
-  },
-  hr: {
-    label: "HR",
-    icon: <User className="h-3.5 w-3.5" />,
-    color: "bg-purple-500/15 text-purple-700 dark:text-purple-400 border-purple-500/20",
-  },
-  behavioral: {
-    label: "Behavioral",
-    icon: <Brain className="h-3.5 w-3.5" />,
-    color: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
-  },
-  coding: {
-    label: "Coding",
-    icon: <Code className="h-3.5 w-3.5" />,
-    color: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/20",
-  },
-  "resume-based": {
-    label: "Resume-based",
-    icon: <FileText className="h-3.5 w-3.5" />,
-    color: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 border-cyan-500/20",
-  },
-}
-
-const difficultyConfig: Record<
-  InterviewQuestion["difficulty"],
-  { label: string; color: string }
-> = {
-  easy: {
-    label: "Easy",
-    color: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
-  },
-  medium: {
-    label: "Medium",
-    color: "bg-yellow-500/15 text-yellow-700 dark:text-yellow-400 border-yellow-500/20",
-  },
-  hard: {
-    label: "Hard",
-    color: "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/20",
-  },
-}
-
 interface QuestionCardProps {
   question: InterviewQuestion
   index: number
@@ -92,6 +43,55 @@ export function QuestionCard({
   const handleFeedback = (helpful: boolean) => {
     setFeedback(helpful ? "helpful" : "not-helpful")
     onFeedback?.(question.id, helpful)
+  }
+
+  const categoryConfig: Record<
+    InterviewQuestion["category"],
+    { label: string; icon: React.ReactNode; color: string }
+  > = {
+    technical: {
+      label: "Technical",
+      icon: <Code className="h-3.5 w-3.5" />,
+      color: "bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/20",
+    },
+    hr: {
+      label: "HR",
+      icon: <User className="h-3.5 w-3.5" />,
+      color: "bg-purple-500/15 text-purple-700 dark:text-purple-400 border-purple-500/20",
+    },
+    behavioral: {
+      label: "Behavioral",
+      icon: <Brain className="h-3.5 w-3.5" />,
+      color: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
+    },
+    coding: {
+      label: "Coding",
+      icon: <Code className="h-3.5 w-3.5" />,
+      color: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/20",
+    },
+    "resume-based": {
+      label: "Resume-based",
+      icon: <FileText className="h-3.5 w-3.5" />,
+      color: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 border-cyan-500/20",
+    },
+  }
+
+  const difficultyConfig: Record<
+    InterviewQuestion["difficulty"],
+    { label: string; color: string }
+  > = {
+    easy: {
+      label: "Easy",
+      color: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
+    },
+    medium: {
+      label: "Medium",
+      color: "bg-yellow-500/15 text-yellow-700 dark:text-yellow-400 border-yellow-500/20",
+    },
+    hard: {
+      label: "Hard",
+      color: "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/20",
+    },
   }
 
   const cat = categoryConfig[question.category]
@@ -154,7 +154,7 @@ export function QuestionCard({
                 <div className="border-t px-5 pb-5 pt-4 space-y-4">
                   <div className="rounded-lg bg-muted/50 p-4">
                     <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Answer
+                      {"Answer"}
                     </h4>
                     <p className="text-sm leading-relaxed text-foreground/80">
                       {question.answer}
@@ -165,7 +165,7 @@ export function QuestionCard({
                     <div className="rounded-lg bg-amber-500/5 border border-amber-500/10 p-4">
                       <h4 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
                         <Lightbulb className="h-3.5 w-3.5" />
-                        Tips
+                        {"Tips"}
                       </h4>
                       <ul className="space-y-1.5">
                         {question.tips.map((tip, i) => (
@@ -180,7 +180,7 @@ export function QuestionCard({
 
                   <div className="flex items-center justify-between pt-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-muted-foreground">Was this helpful?</span>
+                      <span className="text-xs text-muted-foreground">{"Was this helpful?"}</span>
                       <Button
                         variant={feedback === "helpful" ? "default" : "outline"}
                         size="sm"
@@ -188,7 +188,7 @@ export function QuestionCard({
                         onClick={() => handleFeedback(true)}
                       >
                         <ThumbsUp className="h-3.5 w-3.5" />
-                        Yes
+                        {"Yes"}
                       </Button>
                       <Button
                         variant={feedback === "not-helpful" ? "default" : "outline"}
@@ -197,7 +197,7 @@ export function QuestionCard({
                         onClick={() => handleFeedback(false)}
                       >
                         <ThumbsDown className="h-3.5 w-3.5" />
-                        No
+                        {"No"}
                       </Button>
                     </div>
                     <Button

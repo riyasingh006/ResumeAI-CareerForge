@@ -31,9 +31,10 @@ function getTextColor(score: number): string {
 }
 
 export function CategoryScores({ categories }: CategoryScoresProps) {
+
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold">Score Breakdown</h3>
+      <h3 className="text-lg font-semibold">{"Score Breakdown"}</h3>
       <div className="grid gap-3">
         {categories.map((category, index) => (
           <TooltipProvider key={category.name} delayDuration={200}>

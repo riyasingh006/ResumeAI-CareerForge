@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { parseResume } from "@/lib/parsers/resume-parser"
-import { matchJobDescription } from "@/lib/ai/client"
+import { matchJobDescription as runDeterministicMatch } from "@/lib/ats"
+import { enrichResume } from "@/lib/ats/ai"
 import type { ResumeData } from "@/types"
 
 export async function POST(request: NextRequest) {
@@ -40,7 +41,8 @@ export async function POST(request: NextRequest) {
     }
 
     const parsed: ResumeData = parseResume(resumeText)
-    const matchResult = await matchJobDescription(parsed, jobDescription)
+    const enriched = await enrichResume(parsed, jobDescription)
+    const matchResult = enriched?.match ?? runDeterministicMatch(parsed, jobDescription)
 
     return NextResponse.json(
       {

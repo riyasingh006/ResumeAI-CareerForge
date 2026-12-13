@@ -12,8 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
-import { useAppStore } from "@/store"
-import { verifyPassword } from "@/lib/auth"
+import { authClient, signIn } from "@/lib/auth-client"
 import { toast } from "sonner"
 
 const loginSchema = z.object({
@@ -56,8 +55,6 @@ function LoginForm() {
   const [formError, setFormError] = useState("")
   const router = useRouter()
   const searchParams = useSearchParams()
-  const login = useAppStore((s) => s.login)
-  const findUserByEmail = useAppStore((s) => s.findUserByEmail)
 
   const oauthError = searchParams.get("error")
   const oauthProvider = searchParams.get("provider")
@@ -80,86 +77,77 @@ function LoginForm() {
     setIsLoading(true)
     setFormError("")
 
-    await new Promise((r) => setTimeout(r, 300))
-
-    const existing = findUserByEmail(data.email)
-
-    if (!existing) {
-      setFormError("No account found with this email address.")
-      setIsLoading(false)
-      return
-    }
-
-    if (existing.provider !== "email" || !existing.passwordHash) {
-      setFormError(
-        `This account uses ${existing.provider} sign-in. Please continue with ${existing.provider}.`
-      )
-      setIsLoading(false)
-      return
-    }
-
-    const valid = await verifyPassword(data.password, existing.passwordHash)
-    if (!valid) {
-      setFormError("Incorrect password. Please try again.")
-      setIsLoading(false)
-      return
-    }
-
-    login({
-      id: existing.id,
-      name: existing.name,
-      email: existing.email,
-      avatar: existing.avatar,
-      plan: "free",
-      provider: existing.provider,
-      providerAccountId: existing.providerAccountId,
-      createdAt: existing.createdAt,
+    const { error } = await signIn.email({
+      email: data.email,
+      password: data.password,
     })
+
+    if (error) {
+      if (
+        error.code === "INVALID_EMAIL_OR_PASSWORD" ||
+        error.message?.includes("Invalid email") ||
+        error.message?.includes("password")
+      ) {
+        setFormError("Incorrect email or password. Please try again.")
+      } else {
+        setFormError(error.message || "Sign in failed. Please try again.")
+      }
+      setIsLoading(false)
+      return
+    }
+
+    const sessionResult = await authClient.getSession()
+    if (!sessionResult.data?.session) {
+      setFormError("Sign in succeeded but the session could not be confirmed. Please try again.")
+      setIsLoading(false)
+      return
+    }
+
     toast.success("Welcome back!")
     router.push("/dashboard")
     setIsLoading(false)
   }
 
-  const handleOAuthRedirect = (provider: "google" | "github") => {
-    window.location.href = `/api/auth/${provider}`
+  const handleOAuth = (provider: "google" | "github") => {
+    signIn.social({ provider })
   }
 
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
       <div className="mb-8">
-        <h1 className="mb-2 text-2xl font-bold tracking-tight">Welcome back</h1>
-        <p className="text-sm text-muted-foreground">Sign in to your account to continue</p>
+        <h1 className="mb-2 text-2xl font-bold tracking-tight">{"Welcome back"}</h1>
+        <p className="text-sm text-muted-foreground">{"Sign in to your account to continue"}</p>
       </div>
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
-          <Button variant="outline" type="button" disabled={isLoading} onClick={() => handleOAuthRedirect("google")}>
-            <GoogleIcon /><span className="ml-2">Google</span>
+          <Button variant="outline" type="button" disabled={isLoading} onClick={() => handleOAuth("google")}>
+            <GoogleIcon /><span className="ml-2">{"Google"}</span>
           </Button>
-          <Button variant="outline" type="button" disabled={isLoading} onClick={() => handleOAuthRedirect("github")}>
-            <GitHubIcon /><span className="ml-2">GitHub</span>
+          <Button variant="outline" type="button" disabled={isLoading} onClick={() => handleOAuth("github")}>
+            <GitHubIcon /><span className="ml-2">{"GitHub"}</span>
           </Button>
         </div>
         <div className="relative">
           <Separator />
-          <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-background px-2 text-xs text-muted-foreground">or continue with email</span>
+          <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-background px-2 text-xs text-muted-foreground">{"or continue with email"}</span>
         </div>
 
         {(formError || oauthError) && (
           <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
-            {oauthError ? oauthErrorMessages[oauthError] || "An error occurred. Please try again." : formError}
+            {oauthError ? oauthErrorMessages[oauthError] || "Sign in failed. Please try again." : formError}
           </div>
         )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{"Email"}</Label>
             <Input id="email" type="email" placeholder="you@example.com" icon={<Mail className="h-4 w-4" />} error={!!errors.email} {...register("email")} />
             {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label htmlFor="password">Password</Label>
-              <Link href="/forgot-password" className="text-xs font-medium text-violet-600 hover:text-violet-500 dark:text-violet-400">Forgot password?</Link>
+              <Label htmlFor="password">{"Password"}</Label>
+              <Link href="/forgot-password" className="text-xs font-medium text-violet-600 hover:text-violet-500 dark:text-violet-400">{"Forgot password?"}</Link>
             </div>
             <div className="relative">
               <Input id="password" type={showPassword ? "text" : "password"} placeholder="Enter your password" icon={<Lock className="h-4 w-4" />} error={!!errors.password} {...register("password")} />
@@ -174,8 +162,8 @@ function LoginForm() {
           </Button>
         </form>
         <p className="text-center text-sm text-muted-foreground">
-          Don&apos;t have an account?{" "}
-          <Link href="/register" className="font-medium text-violet-600 hover:text-violet-500 dark:text-violet-400">Sign up</Link>
+          {"Don't have an account?"}{" "}
+          <Link href="/register" className="font-medium text-violet-600 hover:text-violet-500 dark:text-violet-400">{"Sign up"}</Link>
         </p>
       </div>
     </motion.div>

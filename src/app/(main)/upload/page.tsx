@@ -15,6 +15,7 @@ import {
 import { useAppStore } from "@/store"
 import { parseResume } from "@/lib/parsers/resume-parser"
 import { calculateATSScore } from "@/lib/scoring/ats-engine"
+import { XP_REWARDS } from "@/lib/xp"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -36,6 +37,10 @@ export default function UploadPage() {
     isAnalyzing,
     isUploading,
     addResume,
+    recordActivity,
+    addXP,
+    resumes,
+    atsScore: existingAtsScore,
   } = useAppStore()
 
   const [file, setFile] = useState<File | null>(null)
@@ -90,19 +95,97 @@ export default function UploadPage() {
       setCurrentResume(parsed)
       addResume(parsed)
 
-      const score = await calculateATSScore(
+      const isFirstResume = resumes.length === 0
+      recordActivity("upload")
+
+      const clientScore = await calculateATSScore(
         parsed,
         jobDescription || undefined
       )
-      setATSScore(score)
+      setATSScore(clientScore)
+      recordActivity("analysis")
+
+      let enrichedScore = clientScore
+      let enrichedMatch: import("@/types").JobMatch | undefined
 
       if (jobDescription) {
-        const { matchJobDescription } = await import("@/lib/ai/client")
-        const match = await matchJobDescription(parsed, jobDescription)
-        setJobMatch(match)
+        try {
+          const { matchJobDescription } = await import("@/lib/ats")
+          enrichedMatch = matchJobDescription(parsed, jobDescription)
+        } catch {
+          enrichedMatch = undefined
+        }
       }
 
-      router.push("/analysis")
+      try {
+        const controller = new AbortController()
+        const timeout = setTimeout(() => controller.abort(), 15000)
+        const res = await fetch("/api/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            resumeText: rawText,
+            jobDescription: jobDescription || undefined,
+          }),
+          signal: controller.signal,
+        })
+        clearTimeout(timeout)
+        if (res.ok) {
+          const data = await res.json()
+          if (data?.data?.atsScore) enrichedScore = data.data.atsScore
+          if (data?.data?.jobMatch) enrichedMatch = data.data.jobMatch
+        }
+      } catch {
+        enrichedScore = clientScore
+      }
+
+      setATSScore(enrichedScore)
+      if (jobDescription && enrichedMatch) {
+        setJobMatch(enrichedMatch)
+      }
+
+      try {
+        const res = await fetch("/api/resumes/save-analysis", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            resume: parsed,
+            atsScore: enrichedScore,
+            jobMatch: enrichedMatch ?? null,
+          }),
+        })
+        if (!res.ok) {
+          console.warn("[upload] Failed to persist analysis:", res.status)
+        }
+      } catch {
+        // Persistence is best-effort; the in-session report still works from the store.
+      }
+
+      void fetch("/api/analytics/events", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          score: enrichedScore.overall,
+          sections: (enrichedScore.categories ?? []).map((c) => ({
+            name: c.name,
+            value: Math.round(c.score),
+          })),
+          resumeId: parsed.id,
+          fileName: file.name,
+        }),
+      }).catch(() => undefined)
+
+      if (isFirstResume) {
+        addXP(XP_REWARDS.first_resume)
+      }
+      if (enrichedScore.overall > 90 && !existingAtsScore) {
+        addXP(XP_REWARDS.first_ats_above_90)
+      }
+      if (enrichedScore.overall > 80) {
+        recordActivity("analysis", XP_REWARDS.analysis_high_score)
+      }
+
+      router.push(`/analysis?resumeId=${encodeURIComponent(parsed.id)}`)
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Analysis failed. Please try again."
@@ -119,6 +202,10 @@ export default function UploadPage() {
     setJobMatch,
     setIsAnalyzing,
     addResume,
+    recordActivity,
+    addXP,
+    resumes,
+    existingAtsScore,
     router,
   ])
 
@@ -136,12 +223,11 @@ export default function UploadPage() {
               <Zap className="h-5 w-5 text-primary" />
             </div>
             <h1 className="text-3xl font-bold tracking-tight">
-              Upload Resume
+              {"Upload Resume"}
             </h1>
           </div>
           <p className="text-muted-foreground">
-            Upload your resume and get an instant ATS score with AI-powered
-            analysis and improvement suggestions.
+            {"Upload your resume and get an instant ATS score with AI-powered analysis and improvement suggestions."}
           </p>
         </div>
 
@@ -179,21 +265,20 @@ export default function UploadPage() {
           <CardHeader className="pb-4">
             <CardTitle className="flex items-center gap-2 text-lg">
               <Briefcase className="h-5 w-5 text-primary" />
-              Job Description{" "}
+              {"Job Description"}{" "}
               <span className="text-xs font-normal text-muted-foreground">
-                (Optional)
+                {"(Optional)"}
               </span>
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
               <Label htmlFor="job-description" className="text-sm text-muted-foreground">
-                Paste the job description to get a targeted match analysis and
-                keyword comparison.
+                {"Paste the job description to get a targeted match analysis and keyword comparison."}
               </Label>
               <Textarea
                 id="job-description"
-                placeholder="Paste the job description here... (e.g., Looking for a Software Engineer with 3+ years of experience in React, Node.js, and AWS...)"
+                placeholder={"Paste the job description here... (e.g., Looking for a Software Engineer with 3+ years of experience in React, Node.js, and AWS...)"}
                 value={jobDescription}
                 onChange={(e) => setJobDescription(e.target.value)}
                 className="min-h-[140px] resize-none border-muted bg-background/50"
@@ -204,8 +289,7 @@ export default function UploadPage() {
                   animate={{ opacity: 1 }}
                   className="text-xs text-muted-foreground"
                 >
-                  {jobDescription.split(/\s+/).filter(Boolean).length} words
-                  detected — we&apos;ll match your resume against this role.
+                  {`${jobDescription.split(/\s+/).filter(Boolean).length} words detected — we'll match your resume against this role.`}
                 </motion.p>
               )}
             </div>
@@ -228,12 +312,12 @@ export default function UploadPage() {
             {isAnalyzing ? (
               <>
                 <Loader2 className="h-5 w-5 animate-spin" />
-                Analyzing Resume...
+                {"Analyzing Resume..."}
               </>
             ) : (
               <>
                 <Sparkles className="h-5 w-5" />
-                Analyze Resume
+                {"Analyze Resume"}
                 <ArrowRight className="h-5 w-5" />
               </>
             )}
@@ -252,13 +336,13 @@ export default function UploadPage() {
         <div className="flex items-center justify-center gap-6 text-xs text-muted-foreground">
           <div className="flex items-center gap-1.5">
             <FileText className="h-3.5 w-3.5" />
-            <span>PDF, DOC, DOCX, TXT</span>
+            <span>{"PDF, DOC, DOCX, TXT"}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span>Max 10MB</span>
+            <span>{"Max 10MB"}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span>100% Private</span>
+            <span>{"100% Private"}</span>
           </div>
         </div>
       </motion.div>

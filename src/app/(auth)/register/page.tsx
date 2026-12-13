@@ -13,8 +13,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 import { Checkbox } from "@/components/ui/checkbox"
-import { useAppStore } from "@/store"
-import { hashPassword, generateId } from "@/lib/auth"
+import { signIn } from "@/lib/auth-client"
+import { authClient } from "@/lib/auth-client"
 import { toast } from "sonner"
 
 const registerSchema = z
@@ -63,9 +63,6 @@ export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [formError, setFormError] = useState("")
   const router = useRouter()
-  const login = useAppStore((s) => s.login)
-  const registerUser = useAppStore((s) => s.registerUser)
-  const findUserByEmail = useAppStore((s) => s.findUserByEmail)
 
   const {
     register,
@@ -84,71 +81,61 @@ export default function RegisterPage() {
     setIsLoading(true)
     setFormError("")
 
-    await new Promise((r) => setTimeout(r, 300))
+    const { error } = await authClient.signUp.email({
+      name: data.name,
+      email: data.email,
+      password: data.password,
+    })
 
-    const existing = findUserByEmail(data.email)
-    if (existing) {
-      setFormError("This email is already registered. Please sign in instead.")
+    if (error) {
+      if (error.message?.includes("already") || error.message?.includes("exists")) {
+        setFormError("This email is already registered. Please sign in instead.")
+      } else {
+        setFormError(error.message || "Registration failed. Please try again.")
+      }
       setIsLoading(false)
       return
     }
 
-    const passwordHash = await hashPassword(data.password)
-    const now = new Date().toISOString()
-    const id = generateId()
-
-    registerUser({
-      id,
-      name: data.name,
-      email: data.email,
-      passwordHash,
-      avatar: "",
-      provider: "email",
-      createdAt: now,
-    })
-
-    login({
-      id,
-      name: data.name,
-      email: data.email,
-      avatar: "",
-      plan: "free",
-      provider: "email",
-      createdAt: now,
-    })
+    const sessionResult = await authClient.getSession()
+    if (!sessionResult.data?.session) {
+      setFormError("Registration succeeded but the session could not be confirmed. Please try again.")
+      setIsLoading(false)
+      return
+    }
 
     toast.success("Account created successfully!")
     router.push("/dashboard")
     setIsLoading(false)
   }
 
-  const handleOAuthRedirect = (provider: "google" | "github") => {
-    window.location.href = `/api/auth/${provider}`
+  const handleOAuth = (provider: "google" | "github") => {
+    signIn.social({ provider })
   }
 
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
       <div className="mb-8">
-        <h1 className="mb-2 text-2xl font-bold tracking-tight">Create your account</h1>
-        <p className="text-sm text-muted-foreground">Get started with AI-powered resume analysis</p>
+        <h1 className="mb-2 text-2xl font-bold tracking-tight">{"Create your account"}</h1>
+        <p className="text-sm text-muted-foreground">{"Get started with AI-powered resume analysis"}</p>
       </div>
 
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
-          <Button variant="outline" type="button" disabled={isLoading} onClick={() => handleOAuthRedirect("google")}>
+          <Button variant="outline" type="button" disabled={isLoading} onClick={() => handleOAuth("google")}>
             <GoogleIcon />
-            <span className="ml-2">Google</span>
+            <span className="ml-2">{"Google"}</span>
           </Button>
-          <Button variant="outline" type="button" disabled={isLoading} onClick={() => handleOAuthRedirect("github")}>
+          <Button variant="outline" type="button" disabled={isLoading} onClick={() => handleOAuth("github")}>
             <GitHubIcon />
-            <span className="ml-2">GitHub</span>
+            <span className="ml-2">{"GitHub"}</span>
           </Button>
         </div>
 
         <div className="relative">
           <Separator />
           <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-background px-2 text-xs text-muted-foreground">
-            or continue with email
+            {"or continue with email"}
           </span>
         </div>
 
@@ -160,21 +147,21 @@ export default function RegisterPage() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Full Name</Label>
-            <Input id="name" placeholder="John Doe" icon={<User className="h-4 w-4" />} error={!!errors.name} {...register("name")} />
+            <Label htmlFor="name">{"Full Name"}</Label>
+            <Input id="name" placeholder={"John Doe"} icon={<User className="h-4 w-4" />} error={!!errors.name} {...register("name")} />
             {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" placeholder="you@example.com" icon={<Mail className="h-4 w-4" />} error={!!errors.email} {...register("email")} />
+            <Label htmlFor="email">{"Email"}</Label>
+            <Input id="email" type="email" placeholder={"you@example.com"} icon={<Mail className="h-4 w-4" />} error={!!errors.email} {...register("email")} />
             {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{"Password"}</Label>
             <div className="relative">
-              <Input id="password" type={showPassword ? "text" : "password"} placeholder="Min. 8 characters" icon={<Lock className="h-4 w-4" />} error={!!errors.password} {...register("password")} />
+              <Input id="password" type={showPassword ? "text" : "password"} placeholder={"Min. 8 characters"} icon={<Lock className="h-4 w-4" />} error={!!errors.password} {...register("password")} />
               <Button type="button" variant="ghost" size="icon" className="absolute right-0 top-0 h-full w-9" onClick={() => setShowPassword(!showPassword)}>
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </Button>
@@ -183,9 +170,9 @@ export default function RegisterPage() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="confirmPassword">Confirm Password</Label>
+            <Label htmlFor="confirmPassword">{"Confirm Password"}</Label>
             <div className="relative">
-              <Input id="confirmPassword" type={showConfirm ? "text" : "password"} placeholder="Repeat your password" icon={<Lock className="h-4 w-4" />} error={!!errors.confirmPassword} {...register("confirmPassword")} />
+              <Input id="confirmPassword" type={showConfirm ? "text" : "password"} placeholder={"Repeat your password"} icon={<Lock className="h-4 w-4" />} error={!!errors.confirmPassword} {...register("confirmPassword")} />
               <Button type="button" variant="ghost" size="icon" className="absolute right-0 top-0 h-full w-9" onClick={() => setShowConfirm(!showConfirm)}>
                 {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </Button>
@@ -196,10 +183,10 @@ export default function RegisterPage() {
           <div className="flex items-start gap-2">
             <Checkbox id="terms" checked={termsChecked} onCheckedChange={(v) => setValue("terms", v === true)} />
             <Label htmlFor="terms" className="text-sm font-normal leading-snug text-muted-foreground">
-              I agree to the{" "}
-              <Link href="/terms" className="font-medium text-violet-600 hover:text-violet-500 dark:text-violet-400">Terms of Service</Link>
-              {" "}and{" "}
-              <Link href="/privacy" className="font-medium text-violet-600 hover:text-violet-500 dark:text-violet-400">Privacy Policy</Link>
+              {"I agree to the"}{" "}
+              <Link href="/terms" className="font-medium text-violet-600 hover:text-violet-500 dark:text-violet-400">{"Terms of Service"}</Link>
+              {" "}{"and"}{" "}
+              <Link href="/privacy" className="font-medium text-violet-600 hover:text-violet-500 dark:text-violet-400">{"Privacy Policy"}</Link>
             </Label>
           </div>
           {errors.terms && <p className="text-xs text-destructive">{errors.terms.message}</p>}
@@ -210,8 +197,8 @@ export default function RegisterPage() {
         </form>
 
         <p className="text-center text-sm text-muted-foreground">
-          Already have an account?{" "}
-          <Link href="/login" className="font-medium text-violet-600 hover:text-violet-500 dark:text-violet-400">Sign in</Link>
+          {"Already have an account?"}{" "}
+          <Link href="/login" className="font-medium text-violet-600 hover:text-violet-500 dark:text-violet-400">{"Sign in"}</Link>
         </p>
       </div>
     </motion.div>

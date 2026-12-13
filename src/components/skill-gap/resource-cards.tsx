@@ -68,7 +68,7 @@ function CourseCard({ course }: { course: Course }) {
         <Button variant="outline" size="sm" className="w-full gap-1.5" asChild>
           <a href={course.url} target="_blank" rel="noopener noreferrer">
             <ExternalLink className="h-3.5 w-3.5" />
-            View Course
+            {"View Course"}
           </a>
         </Button>
       </CardContent>
@@ -91,7 +91,7 @@ function CertificationCard({ cert }: { cert: CertificationSuggestion }) {
         <Button variant="outline" size="sm" className="w-full gap-1.5" asChild>
           <a href={cert.url} target="_blank" rel="noopener noreferrer">
             <ExternalLink className="h-3.5 w-3.5" />
-            Learn More
+            {"Learn More"}
           </a>
         </Button>
       </CardContent>
@@ -147,7 +147,7 @@ function YouTubeCard({ resource }: { resource: YouTubeResource }) {
         <Button variant="outline" size="sm" className="w-full gap-1.5" asChild>
           <a href={resource.url} target="_blank" rel="noopener noreferrer">
             <Play className="h-3.5 w-3.5" />
-            Watch
+            {"Watch"}
           </a>
         </Button>
       </CardContent>
@@ -170,12 +170,12 @@ function GitHubCard({ repo }: { repo: GitHubRepo }) {
         </div>
         <div className="flex items-center gap-1 text-xs text-amber-500">
           <Star className="h-3.5 w-3.5 fill-amber-500" />
-          {repo.stars.toLocaleString()} stars
+          {`${repo.stars.toLocaleString()} stars`}
         </div>
         <Button variant="outline" size="sm" className="w-full gap-1.5" asChild>
           <a href={repo.url} target="_blank" rel="noopener noreferrer">
             <ExternalLink className="h-3.5 w-3.5" />
-            View Repo
+            {"View Repo"}
           </a>
         </Button>
       </CardContent>
@@ -198,7 +198,7 @@ function LeetCodeCard({ problem }: { problem: LeetCodeProblem }) {
         <Button variant="outline" size="sm" className="w-full gap-1.5" asChild>
           <a href={problem.url} target="_blank" rel="noopener noreferrer">
             <Code className="h-3.5 w-3.5" />
-            Solve
+            {"Solve"}
           </a>
         </Button>
       </CardContent>
@@ -247,7 +247,7 @@ export function ResourceCards({
       <div className="mt-4">
         <TabsContent value="courses">
           {courses.length === 0 ? (
-            <EmptyState message="No course recommendations yet." />
+            <EmptyState message={"No course recommendations yet."} />
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {courses.map((c, i) => (
@@ -258,7 +258,7 @@ export function ResourceCards({
         </TabsContent>
         <TabsContent value="certifications">
           {certifications.length === 0 ? (
-            <EmptyState message="No certification suggestions yet." />
+            <EmptyState message={"No certification suggestions yet."} />
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {certifications.map((c, i) => (
@@ -269,7 +269,7 @@ export function ResourceCards({
         </TabsContent>
         <TabsContent value="projects">
           {projects.length === 0 ? (
-            <EmptyState message="No project suggestions yet." />
+            <EmptyState message={"No project suggestions yet."} />
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {projects.map((p, i) => (
@@ -280,7 +280,7 @@ export function ResourceCards({
         </TabsContent>
         <TabsContent value="youtube">
           {youtubeResources.length === 0 ? (
-            <EmptyState message="No YouTube resources yet." />
+            <EmptyState message={"No YouTube resources yet."} />
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {youtubeResources.map((r, i) => (
@@ -291,7 +291,7 @@ export function ResourceCards({
         </TabsContent>
         <TabsContent value="github">
           {githubRepos.length === 0 ? (
-            <EmptyState message="No GitHub repositories yet." />
+            <EmptyState message={"No GitHub repositories yet."} />
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {githubRepos.map((r, i) => (
@@ -302,7 +302,7 @@ export function ResourceCards({
         </TabsContent>
         <TabsContent value="leetcode">
           {leetcodeProblems.length === 0 ? (
-            <EmptyState message="No LeetCode problems yet." />
+            <EmptyState message={"No LeetCode problems yet."} />
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {leetcodeProblems.map((p, i) => (

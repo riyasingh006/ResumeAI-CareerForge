@@ -1,0 +1,209 @@
+▲ Next.js 16.2.11 (webpack)
+- Local:         http://localhost:3001
+- Network:       http://100.80.127.39:3001
+- Environments: .env.local
+✓ Ready in 3.4s
+- Experiments (use with caution):
+  · serverActions
+
+○ Compiling / ...
+ GET / 200 in 11.3s (next.js: 10.0s, application-code: 1334ms)
+ GET / 200 in 420ms (next.js: 223ms, application-code: 197ms)
+○ Compiling /api/auth/[...all] ...
+ GET / 200 in 643ms (next.js: 297ms, application-code: 346ms)
+ GET / 200 in 138ms (next.js: 21ms, application-code: 117ms)
+ GET /api/auth/get-session 200 in 20.1s (next.js: 20.0s, application-code: 123ms)
+○ Compiling /api/resumate ...
+○ Compiling /login ...
+ GET /login 200 in 5.7s (next.js: 5.4s, application-code: 300ms)
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+2026-11-03T14:23:13.551Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 1154ms (next.js: 1017ms, application-code: 136ms)
+2026-11-03T14:23:22.102Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 65ms (next.js: 27ms, application-code: 38ms)
+2026-11-03T14:23:22.770Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 44ms (next.js: 13ms, application-code: 32ms)
+2026-11-03T14:23:23.051Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 48ms (next.js: 9ms, application-code: 39ms)
+2026-11-03T14:23:23.265Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 43ms (next.js: 9ms, application-code: 33ms)
+2026-11-03T14:23:24.792Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 45ms (next.js: 11ms, application-code: 34ms)
+2026-11-03T14:23:29.154Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/email 403 in 67ms (next.js: 27ms, application-code: 40ms)
+2026-11-03T14:23:31.659Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 64ms (next.js: 14ms, application-code: 50ms)
+2026-11-03T14:23:32.749Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 71ms (next.js: 16ms, application-code: 55ms)
+2026-11-03T14:23:38.492Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/email 403 in 80ms (next.js: 35ms, application-code: 45ms)
+2026-11-03T14:23:40.117Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 44ms (next.js: 10ms, application-code: 35ms)
+2026-11-03T14:23:41.463Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 72ms (next.js: 8ms, application-code: 63ms)
+ POST /api/resumate 200 in 55s (next.js: 3.6s, application-code: 51s)
+2026-11-03T14:23:51.294Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 63ms (next.js: 27ms, application-code: 36ms)
+2026-11-03T14:23:53.093Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 39ms (next.js: 8ms, application-code: 31ms)
+2026-11-03T14:23:53.421Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 43ms (next.js: 10ms, application-code: 34ms)
+2026-11-03T14:23:53.671Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 48ms (next.js: 10ms, application-code: 38ms)
+2026-11-03T14:24:03.544Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 56ms (next.js: 23ms, application-code: 33ms)
+2026-11-03T14:24:04.231Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 37ms (next.js: 7ms, application-code: 30ms)
+2026-11-03T14:24:04.513Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 47ms (next.js: 11ms, application-code: 36ms)
+○ Compiling /register ...
+ GET /register 200 in 6.1s (next.js: 5.8s, application-code: 236ms)
+2026-11-03T14:24:17.807Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 1004ms (next.js: 938ms, application-code: 66ms)
+ GET /login 200 in 165ms (next.js: 60ms, application-code: 105ms)
+2026-11-03T14:24:26.093Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 96ms (next.js: 37ms, application-code: 59ms)
+2026-11-03T14:24:28.258Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 52ms (next.js: 13ms, application-code: 40ms)
+2026-11-03T14:24:28.547Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 46ms (next.js: 11ms, application-code: 35ms)
+2026-11-03T14:24:28.795Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 50ms (next.js: 12ms, application-code: 38ms)
+2026-11-03T14:24:29.034Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 49ms (next.js: 14ms, application-code: 35ms)
+2026-11-03T14:24:29.252Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 51ms (next.js: 11ms, application-code: 40ms)
+2026-11-03T14:24:29.479Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 50ms (next.js: 9ms, application-code: 41ms)
+2026-11-03T14:24:29.924Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 210ms (next.js: 11ms, application-code: 200ms)
+2026-11-03T14:24:30.564Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 329ms (next.js: 212ms, application-code: 117ms)
+2026-11-03T14:24:31.113Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 62ms (next.js: 26ms, application-code: 36ms)
+2026-11-03T14:24:31.413Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 37ms (next.js: 8ms, application-code: 29ms)
+2026-11-03T14:24:31.677Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 36ms (next.js: 7ms, application-code: 29ms)
+2026-11-03T14:24:31.869Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 33ms (next.js: 8ms, application-code: 25ms)
+2026-11-03T14:24:32.099Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 31ms (next.js: 8ms, application-code: 23ms)
+2026-11-03T14:24:32.340Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 38ms (next.js: 8ms, application-code: 30ms)
+2026-11-03T14:24:32.585Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 43ms (next.js: 12ms, application-code: 31ms)
+2026-11-03T14:24:32.800Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 36ms (next.js: 9ms, application-code: 27ms)
+2026-11-03T14:24:33.062Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 36ms (next.js: 8ms, application-code: 28ms)
+2026-11-03T14:24:33.296Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 38ms (next.js: 7ms, application-code: 31ms)
+2026-11-03T14:24:33.512Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 43ms (next.js: 11ms, application-code: 32ms)
+2026-11-03T14:24:34.083Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 39ms (next.js: 11ms, application-code: 29ms)
+2026-11-03T14:24:34.382Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 44ms (next.js: 9ms, application-code: 35ms)
+2026-11-03T14:24:34.636Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 34ms (next.js: 9ms, application-code: 25ms)
+2026-11-03T14:24:34.913Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 57ms (next.js: 21ms, application-code: 36ms)
+2026-11-03T14:24:35.154Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 39ms (next.js: 9ms, application-code: 30ms)
+2026-11-03T14:24:35.411Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 38ms (next.js: 8ms, application-code: 30ms)
+2026-11-03T14:24:35.669Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 43ms (next.js: 10ms, application-code: 33ms)
+2026-11-03T14:24:35.955Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 40ms (next.js: 9ms, application-code: 31ms)
+2026-11-03T14:24:36.219Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 50ms (next.js: 11ms, application-code: 39ms)
+2026-11-03T14:24:36.471Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 43ms (next.js: 11ms, application-code: 31ms)
+2026-11-03T14:24:36.745Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 44ms (next.js: 11ms, application-code: 32ms)
+2026-11-03T14:24:37.017Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 39ms (next.js: 8ms, application-code: 31ms)
+2026-11-03T14:24:37.279Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 46ms (next.js: 10ms, application-code: 36ms)
+2026-11-03T14:24:37.514Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 43ms (next.js: 9ms, application-code: 34ms)
+2026-11-03T14:24:37.746Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 43ms (next.js: 9ms, application-code: 33ms)
+2026-11-03T14:24:38.001Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 49ms (next.js: 13ms, application-code: 36ms)
+2026-11-03T14:24:38.262Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 44ms (next.js: 11ms, application-code: 33ms)
+2026-11-03T14:24:38.497Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 62ms (next.js: 23ms, application-code: 38ms)
+2026-11-03T14:24:38.739Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 57ms (next.js: 27ms, application-code: 30ms)
+2026-11-03T14:24:39.109Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 39ms (next.js: 9ms, application-code: 30ms)
+2026-11-03T14:24:39.916Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 39ms (next.js: 9ms, application-code: 30ms)
+2026-11-03T14:24:40.546Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 40ms (next.js: 9ms, application-code: 31ms)
+2026-11-03T14:24:42.366Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/email 403 in 60ms (next.js: 22ms, application-code: 39ms)
+ GET /register 200 in 154ms (next.js: 27ms, application-code: 127ms)
+○ Compiling /_not-found ...
+ GET /terms 404 in 6.2s (next.js: 5.1s, application-code: 1157ms)
+ GET /terms 404 in 984ms (next.js: 22ms, application-code: 962ms)
+ GET /api/auth/get-session 200 in 1052ms (next.js: 971ms, application-code: 81ms)
+ GET /terms 404 in 137ms (next.js: 16ms, application-code: 122ms)
+ GET /api/auth/get-session 200 in 71ms (next.js: 31ms, application-code: 40ms)
+ GET /api/auth/get-session 200 in 73ms (next.js: 16ms, application-code: 57ms)
+ GET /register 200 in 880ms (next.js: 105ms, application-code: 774ms)
+ GET /api/auth/get-session 200 in 71ms (next.js: 28ms, application-code: 43ms)
+2026-11-03T14:26:52.633Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-up/email 403 in 337ms (next.js: 116ms, application-code: 221ms)
+ GET /terms 404 in 304ms (next.js: 30ms, application-code: 274ms)
+ GET /terms 404 in 366ms (next.js: 22ms, application-code: 345ms)
+ GET /api/auth/get-session 200 in 94ms (next.js: 29ms, application-code: 65ms)
+ GET /terms 404 in 196ms (next.js: 20ms, application-code: 176ms)
+ GET /api/auth/get-session 200 in 62ms (next.js: 13ms, application-code: 49ms)
+ GET /api/auth/get-session 200 in 76ms (next.js: 33ms, application-code: 43ms)
+ GET /terms 404 in 232ms (next.js: 19ms, application-code: 213ms)
+ GET /api/auth/get-session 200 in 109ms (next.js: 18ms, application-code: 91ms)
+ GET /terms 404 in 169ms (next.js: 16ms, application-code: 154ms)
+ GET /api/auth/get-session 200 in 163ms (next.js: 96ms, application-code: 67ms)
+ GET /api/auth/get-session 200 in 60ms (next.js: 13ms, application-code: 46ms)
+2026-11-03T14:27:50.023Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-up/email 403 in 70ms (next.js: 26ms, application-code: 44ms)
+ GET /login 200 in 244ms (next.js: 118ms, application-code: 127ms)
+ GET / 200 in 205ms (next.js: 90ms, application-code: 114ms)
+ GET /register 200 in 137ms (next.js: 18ms, application-code: 119ms)
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+2026-11-03T14:28:33.470Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-up/email 403 in 69ms (next.js: 31ms, application-code: 38ms)
+ GET /login 200 in 113ms (next.js: 18ms, application-code: 95ms)
+2026-11-03T14:28:45.879Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/email 403 in 67ms (next.js: 30ms, application-code: 37ms)
+2026-11-03T14:28:54.274Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 67ms (next.js: 30ms, application-code: 36ms)
+2026-11-03T14:28:56.284Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 52ms (next.js: 13ms, application-code: 39ms)
+2026-11-03T14:28:57.077Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 46ms (next.js: 11ms, application-code: 35ms)
+○ Compiling /forgot-password ...
+ GET /forgot-password 200 in 6.6s (next.js: 6.4s, application-code: 214ms)
+2026-11-03T14:29:13.797Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 797ms (next.js: 736ms, application-code: 61ms)
+2026-11-03T14:29:15.373Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 45ms (next.js: 11ms, application-code: 35ms)
+2026-11-03T14:29:15.633Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 41ms (next.js: 10ms, application-code: 32ms)
+2026-11-03T14:29:15.858Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 44ms (next.js: 11ms, application-code: 32ms)
+2026-11-03T14:29:16.095Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 53ms (next.js: 9ms, application-code: 44ms)
+2026-11-03T14:29:16.283Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 44ms (next.js: 11ms, application-code: 33ms)
+2026-11-03T14:29:18.761Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 59ms (next.js: 25ms, application-code: 34ms)
+2026-11-03T14:29:19.225Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 58ms (next.js: 14ms, application-code: 44ms)
+2026-11-03T14:29:19.461Z ERROR [Better Auth]: Invalid origin: http://localhost:3001
+ POST /api/auth/sign-in/social 403 in 55ms (next.js: 12ms, application-code: 43ms)

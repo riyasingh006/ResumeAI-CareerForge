@@ -39,10 +39,7 @@ export default function HistoryLineChart({ data }: HistoryLineChartProps) {
     () =>
       data.map((d) => ({
         ...d,
-        dateLabel: new Date(d.date).toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric",
-        }),
+        dateLabel: new Date(d.date).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
       })),
     [data]
   )

@@ -104,7 +104,7 @@ export function Dropzone({
               </div>
               <div className="w-full space-y-2">
                 <p className="text-sm font-medium text-center">
-                  Uploading... {Math.round(uploadProgress)}%
+                  {`Uploading... ${Math.round(uploadProgress)}%`}
                 </p>
                 <Progress value={uploadProgress} className="h-2.5" />
               </div>
@@ -140,7 +140,7 @@ export function Dropzone({
                 <Upload className="h-10 w-10 text-primary" />
               </motion.div>
               <p className="text-lg font-semibold text-primary">
-                Drop your resume here
+                {"Drop your resume here"}
               </p>
             </motion.div>
           ) : (
@@ -161,9 +161,9 @@ export function Dropzone({
                     : "Drag & drop your resume"}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  or{" "}
+                  {"or"}{" "}
                   <span className="font-medium text-primary hover:underline">
-                    browse files
+                    {"browse files"}
                   </span>
                 </p>
               </div>

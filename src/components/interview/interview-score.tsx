@@ -75,7 +75,7 @@ export function InterviewScore({
         <CardHeader className="pb-2">
           <CardTitle className="text-base flex items-center gap-2">
             <Award className="h-4 w-4 text-primary" />
-            Interview Performance
+            {"Interview Performance"}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -132,7 +132,7 @@ export function InterviewScore({
                   transition={{ delay: 0.8 }}
                   className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground"
                 >
-                  Score
+                  {"Score"}
                 </motion.span>
               </div>
             </div>
@@ -164,7 +164,7 @@ export function InterviewScore({
                   )}
                 >
                   {comparison > 0 ? "+" : ""}
-                  {comparison.toFixed(0)} vs average
+                  {comparison.toFixed(0)} {"vs average"}
                 </span>
               </div>
             </motion.div>
@@ -175,7 +175,7 @@ export function InterviewScore({
           <div className="space-y-4">
             <h4 className="flex items-center gap-2 text-sm font-semibold">
               <Target className="h-4 w-4 text-primary" />
-              Category Breakdown
+              {"Category Breakdown"}
             </h4>
             <div className="space-y-3">
               {categoryBreakdown.map((cat, i) => (
@@ -222,7 +222,7 @@ export function InterviewScore({
               <div className="space-y-3">
                 <h4 className="flex items-center gap-2 text-sm font-semibold">
                   <Lightbulb className="h-4 w-4 text-amber-500" />
-                  Improvement Tips
+                  {"Improvement Tips"}
                 </h4>
                 <ul className="space-y-2">
                   {improvementTips.map((tip, i) => (

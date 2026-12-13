@@ -24,61 +24,58 @@ interface StatCard {
   iconBg: string
 }
 
-const stats: StatCard[] = [
+const stats: Omit<StatCard, "title" | "changeLabel">[] = [
   {
-    title: "Total Users",
     value: "12,847",
     change: 12.5,
-    changeLabel: "vs last month",
     icon: Users,
     gradient: "from-violet-500 to-purple-600",
     iconBg: "bg-violet-500/10",
   },
   {
-    title: "Resumes Analyzed",
     value: "34,291",
     change: 8.3,
-    changeLabel: "vs last month",
     icon: FileText,
     gradient: "from-blue-500 to-indigo-600",
     iconBg: "bg-blue-500/10",
   },
   {
-    title: "AI Analyses",
     value: "89,456",
     change: 15.2,
-    changeLabel: "vs last month",
     icon: BarChart3,
     gradient: "from-emerald-500 to-teal-600",
     iconBg: "bg-emerald-500/10",
   },
   {
-    title: "DAU",
     value: "2,134",
     change: 5.7,
-    changeLabel: "vs yesterday",
     icon: Activity,
     gradient: "from-amber-500 to-orange-600",
     iconBg: "bg-amber-500/10",
   },
   {
-    title: "Revenue",
     value: "$48,920",
     change: 22.1,
-    changeLabel: "vs last month",
     icon: DollarSign,
     gradient: "from-pink-500 to-rose-600",
     iconBg: "bg-pink-500/10",
   },
   {
-    title: "API Calls",
     value: "1.2M",
     change: -3.2,
-    changeLabel: "vs last week",
     icon: Zap,
     gradient: "from-cyan-500 to-sky-600",
     iconBg: "bg-cyan-500/10",
   },
+]
+
+const statsData: { title: string; changeLabel: string }[] = [
+  { title: "Total Users", changeLabel: "vs last month" },
+  { title: "Resumes Analyzed", changeLabel: "vs last month" },
+  { title: "AI Analyses", changeLabel: "vs last month" },
+  { title: "DAU", changeLabel: "vs yesterday" },
+  { title: "Revenue", changeLabel: "vs last month" },
+  { title: "API Calls", changeLabel: "vs last week" },
 ]
 
 const containerVariants = {
@@ -95,6 +92,13 @@ const itemVariants = {
 }
 
 export default function StatsOverview() {
+
+  const mergedStats: { title: string; value: string; change: number; changeLabel: string; icon: React.ElementType; gradient: string; iconBg: string }[] = stats.map((s, i) => ({
+    ...s,
+    title: statsData[i].title,
+    changeLabel: statsData[i].changeLabel,
+  }))
+
   return (
     <motion.div
       variants={containerVariants}
@@ -102,7 +106,7 @@ export default function StatsOverview() {
       animate="visible"
       className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
     >
-      {stats.map((stat) => {
+      {mergedStats.map((stat) => {
         const isPositive = stat.change >= 0
         return (
           <motion.div key={stat.title} variants={itemVariants}>

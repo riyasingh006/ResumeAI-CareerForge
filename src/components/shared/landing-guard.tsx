@@ -1,31 +1,32 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { useAppStore } from "@/store"
+import { useSession } from "@/lib/auth-client"
 
 export default function LandingGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter()
-  const { isAuthenticated } = useAppStore()
-  const [hydrated, setHydrated] = useState(false)
+  const { data: session, isPending } = useSession()
+  const isAuthenticated = !!session?.user
 
   useEffect(() => {
-    const unsub = useAppStore.persist.onFinishHydration(() => {
-      setHydrated(true)
-    })
-    if (useAppStore.persist.hasHydrated()) {
-      setHydrated(true)
-    }
-    return unsub
-  }, [])
+    if (isPending) return
 
-  useEffect(() => {
-    if (hydrated && isAuthenticated) {
+    if (isAuthenticated) {
       router.replace("/dashboard")
+      return
     }
-  }, [hydrated, isAuthenticated, router])
 
-  if (!hydrated || isAuthenticated) {
+    // Direct loads like /#features: re-run the native anchor scroll once
+    // the guarded content has actually mounted.
+    const { hash } = window.location
+    if (hash) {
+      const el = document.getElementById(hash.slice(1))
+      if (el) el.scrollIntoView()
+    }
+  }, [isPending, isAuthenticated, router])
+
+  if (isPending || isAuthenticated) {
     return null
   }
 

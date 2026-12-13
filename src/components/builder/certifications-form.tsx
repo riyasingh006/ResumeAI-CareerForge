@@ -55,14 +55,14 @@ export function CertificationsForm({ certifications, onChange }: CertificationsF
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Certifications</h2>
+          <h2 className="text-2xl font-bold tracking-tight">{"Certifications"}</h2>
           <p className="text-muted-foreground mt-1">
-            Add professional certifications and licenses.
+            {"Add professional certifications and licenses."}
           </p>
         </div>
         <Button onClick={addCertification} size="sm">
           <Plus className="h-4 w-4 mr-1" />
-          Add Certification
+          {"Add Certification"}
         </Button>
       </div>
 
@@ -76,13 +76,13 @@ export function CertificationsForm({ certifications, onChange }: CertificationsF
             <Card className="border-dashed">
               <CardContent className="flex flex-col items-center justify-center py-12 text-center">
                 <Award className="h-12 w-12 text-muted-foreground/50 mb-4" />
-                <h3 className="text-lg font-medium">No certifications added</h3>
+                <h3 className="text-lg font-medium">{"No certifications added"}</h3>
                 <p className="text-sm text-muted-foreground mt-1 mb-4">
-                  Certifications help validate your expertise and skills.
+                  {"Certifications help validate your expertise and skills."}
                 </p>
                 <Button onClick={addCertification} variant="outline" size="sm">
                   <Plus className="h-4 w-4 mr-1" />
-                  Add Your First Certification
+                  {"Add Your First Certification"}
                 </Button>
               </CardContent>
             </Card>
@@ -150,9 +150,9 @@ export function CertificationsForm({ certifications, onChange }: CertificationsF
                   >
                     <div className="px-4 pb-4 grid grid-cols-1 md:grid-cols-2 gap-4 border-t pt-4">
                       <div className="space-y-2">
-                        <Label>Certification Name *</Label>
+                        <Label>{"Certification Name *"}</Label>
                         <Input
-                          placeholder="AWS Solutions Architect"
+                          placeholder={"AWS Solutions Architect"}
                           value={cert.name}
                           onChange={(e) =>
                             updateCertification(index, "name", e.target.value)
@@ -160,9 +160,9 @@ export function CertificationsForm({ certifications, onChange }: CertificationsF
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>Issuing Organization *</Label>
+                        <Label>{"Issuing Organization *"}</Label>
                         <Input
-                          placeholder="Amazon Web Services"
+                          placeholder={"Amazon Web Services"}
                           value={cert.issuer}
                           onChange={(e) =>
                             updateCertification(index, "issuer", e.target.value)
@@ -170,7 +170,7 @@ export function CertificationsForm({ certifications, onChange }: CertificationsF
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>Date Obtained</Label>
+                        <Label>{"Date Obtained"}</Label>
                         <Input
                           type="month"
                           value={cert.date}
@@ -180,7 +180,7 @@ export function CertificationsForm({ certifications, onChange }: CertificationsF
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>Expiry Date</Label>
+                        <Label>{"Expiry Date"}</Label>
                         <Input
                           type="month"
                           value={cert.expiryDate || ""}
@@ -190,9 +190,9 @@ export function CertificationsForm({ certifications, onChange }: CertificationsF
                         />
                       </div>
                       <div className="space-y-2 md:col-span-2">
-                        <Label>Credential URL</Label>
+                        <Label>{"Credential URL"}</Label>
                         <Input
-                          placeholder="https://aws.amazon.com/verification/..."
+                          placeholder={"https://aws.amazon.com/verification/..."}
                           value={cert.url || ""}
                           onChange={(e) =>
                             updateCertification(index, "url", e.target.value)

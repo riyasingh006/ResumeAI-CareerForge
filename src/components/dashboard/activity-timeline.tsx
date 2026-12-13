@@ -16,65 +16,68 @@ interface TimelineEntry {
   id: string
   icon: typeof Upload
   title: string
+  titleParams?: Record<string, string | number>
   description: string
+  descParams?: Record<string, string | number>
   time: string
   color: string
   dotColor: string
 }
-
-const defaultEntries: TimelineEntry[] = [
-  {
-    id: "1",
-    icon: Upload,
-    title: "Resume Uploaded",
-    description: "Frontend_Developer_Resume.pdf uploaded successfully",
-    time: "2h ago",
-    color: "from-blue-500/20 to-cyan-500/20",
-    dotColor: "bg-blue-500",
-  },
-  {
-    id: "2",
-    icon: BarChart3,
-    title: "ATS Analysis Complete",
-    description: "Scored 82/100 — Strong technical keywords detected",
-    time: "2h ago",
-    color: "from-violet-500/20 to-purple-500/20",
-    dotColor: "bg-violet-500",
-  },
-  {
-    id: "3",
-    icon: FileSignature,
-    title: "Cover Letter Generated",
-    description: "Tailored for Google SWE position",
-    time: "1d ago",
-    color: "from-emerald-500/20 to-teal-500/20",
-    dotColor: "bg-emerald-500",
-  },
-  {
-    id: "4",
-    icon: Award,
-    title: "Badge Earned",
-    description: "Achieved \"Consistent Optimizer\" badge",
-    time: "3d ago",
-    color: "from-amber-500/20 to-orange-500/20",
-    dotColor: "bg-amber-500",
-  },
-  {
-    id: "5",
-    icon: CheckCircle2,
-    title: "Profile Updated",
-    description: "Added 3 new skills and updated work experience",
-    time: "5d ago",
-    color: "from-teal-500/20 to-green-500/20",
-    dotColor: "bg-teal-500",
-  },
-]
 
 interface ActivityTimelineProps {
   entries?: TimelineEntry[]
 }
 
 export default function ActivityTimeline({ entries }: ActivityTimelineProps) {
+
+  const defaultEntries: TimelineEntry[] = [
+    {
+      id: "1",
+      icon: Upload,
+      title: "Resume Uploaded",
+      description: "Frontend_Developer_Resume.pdf uploaded successfully",
+      time: "2h ago",
+      color: "from-blue-500/20 to-cyan-500/20",
+      dotColor: "bg-blue-500",
+    },
+    {
+      id: "2",
+      icon: BarChart3,
+      title: "ATS Analysis Complete",
+      description: "Scored 82/100 — Strong technical keywords detected",
+      time: "2h ago",
+      color: "from-violet-500/20 to-purple-500/20",
+      dotColor: "bg-violet-500",
+    },
+    {
+      id: "3",
+      icon: FileSignature,
+      title: "Cover Letter Generated",
+      description: "Tailored for Google SWE position",
+      time: "1d ago",
+      color: "from-emerald-500/20 to-teal-500/20",
+      dotColor: "bg-emerald-500",
+    },
+    {
+      id: "4",
+      icon: Award,
+      title: "Badge Earned",
+      description: "Achieved \"Consistent Optimizer\" badge",
+      time: "3d ago",
+      color: "from-amber-500/20 to-orange-500/20",
+      dotColor: "bg-amber-500",
+    },
+    {
+      id: "5",
+      icon: CheckCircle2,
+      title: "Profile Updated",
+      description: "Added 3 new skills and updated work experience",
+      time: "5d ago",
+      color: "from-teal-500/20 to-green-500/20",
+      dotColor: "bg-teal-500",
+    },
+  ]
+
   const items = entries ?? defaultEntries
 
   return (
@@ -84,9 +87,9 @@ export default function ActivityTimeline({ entries }: ActivityTimelineProps) {
       transition={{ duration: 0.5, delay: 0.55 }}
       className="rounded-2xl border border-white/20 bg-white/10 p-6 backdrop-blur-md dark:border-white/10 dark:bg-white/5"
     >
-      <h3 className="mb-1 text-lg font-semibold">Activity Timeline</h3>
+      <h3 className="mb-1 text-lg font-semibold">{"Activity Timeline"}</h3>
       <p className="mb-5 text-sm text-muted-foreground">
-        Your recent actions
+        {"Your recent actions"}
       </p>
 
       <div className="relative ml-3 space-y-0">

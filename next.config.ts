@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  serverExternalPackages: ["pdf-parse", "mammoth"],
+  serverExternalPackages: ["pdf-parse", "mammoth", "pdfjs-dist"],
   experimental: {
     serverActions: {
       bodySizeLimit: "10mb",

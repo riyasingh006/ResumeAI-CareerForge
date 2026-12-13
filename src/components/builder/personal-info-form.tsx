@@ -40,20 +40,20 @@ export function PersonalInfoForm({ form, onChange }: PersonalInfoFormProps) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight">Personal Information</h2>
+        <h2 className="text-2xl font-bold tracking-tight">{"Personal Information"}</h2>
         <p className="text-muted-foreground mt-1">
-          Tell us about yourself. This information will appear at the top of your resume.
+          {"Tell us about yourself. This information will appear at the top of your resume."}
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="name">
-            Full Name <span className="text-destructive">*</span>
+            {"Full Name *"}
           </Label>
           <Input
             id="name"
-            placeholder="John Doe"
+            placeholder={"John Doe"}
             icon={<User className="h-4 w-4" />}
             error={!!errors.name}
             {...register("name", {
@@ -69,12 +69,12 @@ export function PersonalInfoForm({ form, onChange }: PersonalInfoFormProps) {
 
         <div className="space-y-2">
           <Label htmlFor="email">
-            Email <span className="text-destructive">*</span>
+            {"Email *"}
           </Label>
           <Input
             id="email"
             type="email"
-            placeholder="john@example.com"
+            placeholder={"john@example.com"}
             error={!!errors.email}
             {...register("email", {
               required: "Email is required",
@@ -92,11 +92,11 @@ export function PersonalInfoForm({ form, onChange }: PersonalInfoFormProps) {
 
         <div className="space-y-2">
           <Label htmlFor="phone">
-            Phone <span className="text-destructive">*</span>
+            {"Phone *"}
           </Label>
           <Input
             id="phone"
-            placeholder="+1 (555) 123-4567"
+            placeholder={"+1 (555) 123-4567"}
             error={!!errors.phone}
             {...register("phone", {
               required: "Phone number is required",
@@ -111,11 +111,11 @@ export function PersonalInfoForm({ form, onChange }: PersonalInfoFormProps) {
 
         <div className="space-y-2">
           <Label htmlFor="location">
-            Location <span className="text-destructive">*</span>
+            {"Location *"}
           </Label>
           <Input
             id="location"
-            placeholder="San Francisco, CA"
+            placeholder={"San Francisco, CA"}
             icon={<MapPin className="h-4 w-4" />}
             error={!!errors.location}
             {...register("location", {
@@ -129,10 +129,10 @@ export function PersonalInfoForm({ form, onChange }: PersonalInfoFormProps) {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="linkedin">LinkedIn</Label>
+          <Label htmlFor="linkedin">{"LinkedIn"}</Label>
           <Input
             id="linkedin"
-            placeholder="https://linkedin.com/in/johndoe"
+            placeholder={"https://linkedin.com/in/johndoe"}
             icon={<Link2 className="h-4 w-4" />}
             {...register("linkedin", {
               onChange: (e) => updateField("linkedin", e.target.value),
@@ -141,10 +141,10 @@ export function PersonalInfoForm({ form, onChange }: PersonalInfoFormProps) {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="github">GitHub</Label>
+          <Label htmlFor="github">{"GitHub"}</Label>
           <Input
             id="github"
-            placeholder="https://github.com/johndoe"
+            placeholder={"https://github.com/johndoe"}
             icon={<GitFork className="h-4 w-4" />}
             {...register("github", {
               onChange: (e) => updateField("github", e.target.value),
@@ -153,10 +153,10 @@ export function PersonalInfoForm({ form, onChange }: PersonalInfoFormProps) {
         </div>
 
         <div className="space-y-2 md:col-span-2">
-          <Label htmlFor="portfolio">Portfolio / Website</Label>
+          <Label htmlFor="portfolio">{"Portfolio / Website"}</Label>
           <Input
             id="portfolio"
-            placeholder="https://johndoe.dev"
+            placeholder={"https://johndoe.dev"}
             icon={<Globe className="h-4 w-4" />}
             {...register("portfolio", {
               onChange: (e) => updateField("portfolio", e.target.value),
@@ -167,12 +167,12 @@ export function PersonalInfoForm({ form, onChange }: PersonalInfoFormProps) {
 
       <div className="space-y-2">
         <Label htmlFor="summary">
-          Professional Summary <span className="text-destructive">*</span>
+          {"Professional Summary *"}
         </Label>
         <div className="relative">
           <Textarea
             id="summary"
-            placeholder="Passionate software engineer with 5+ years of experience building scalable web applications. Proficient in React, TypeScript, and Node.js. Led teams to deliver high-impact features serving millions of users..."
+            placeholder={"Passionate software engineer with 5+ years of experience building scalable web applications..."}
             rows={5}
             error={!!errors.summary}
             {...register("summary", {
@@ -183,7 +183,7 @@ export function PersonalInfoForm({ form, onChange }: PersonalInfoFormProps) {
               },
               maxLength: {
                 value: SUMMARY_MAX,
-                message: `Summary must be under ${SUMMARY_MAX} characters`,
+                message: "Summary must be under 1000 characters",
               },
               onChange: (e) => updateField("summary", e.target.value),
             })}

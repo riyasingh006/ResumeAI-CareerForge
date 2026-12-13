@@ -6,18 +6,18 @@ import {
   CheckCircle2,
   Clock,
   ArrowRight,
-  ChevronDown,
   Sparkles,
-  Loader2,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import type { RoadmapItem } from "@/types"
+import type { RoadmapStep } from "@/lib/skill-gap/types"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 
 interface LearningPathProps {
-  items: RoadmapItem[]
+  items: RoadmapStep[]
+  completedIds: Set<string>
+  onToggleStep: (id: string) => void
 }
 
 const statusConfig = {
@@ -25,19 +25,16 @@ const statusConfig = {
     bg: "bg-emerald-500",
     border: "border-emerald-500",
     text: "text-emerald-500",
-    label: "Completed",
   },
   "in-progress": {
     bg: "bg-blue-500",
     border: "border-blue-500",
     text: "text-blue-500",
-    label: "In Progress",
   },
   upcoming: {
     bg: "bg-muted-foreground/30",
     border: "border-muted-foreground/30",
     text: "text-muted-foreground",
-    label: "Upcoming",
   },
 }
 
@@ -48,15 +45,14 @@ const levelColors: Record<string, string> = {
   hard: "text-red-600 dark:text-red-400",
 }
 
-export function LearningPath({ items }: LearningPathProps) {
-  const [completedNodes, setCompletedNodes] = useState<Set<number>>(new Set())
+export function LearningPath({ items, completedIds, onToggleStep }: LearningPathProps) {
   const [expandedNode, setExpandedNode] = useState<number | null>(null)
 
   const getNodeStatus = (index: number): "completed" | "in-progress" | "upcoming" => {
-    if (completedNodes.has(index)) return "completed"
+    if (completedIds.has(items[index].id)) return "completed"
     if (
       index === 0 ||
-      completedNodes.has(index - 1)
+      completedIds.has(items[index - 1].id)
     )
       return "in-progress"
     return "upcoming"
@@ -68,20 +64,24 @@ export function LearningPath({ items }: LearningPathProps) {
 
   const markComplete = (index: number, e: React.MouseEvent) => {
     e.stopPropagation()
-    setCompletedNodes((prev) => {
-      const next = new Set(prev)
-      next.add(index)
-      return next
-    })
+    onToggleStep(items[index].id)
+  }
+
+  const getStatusLabel = (status: "completed" | "in-progress" | "upcoming") => {
+    switch (status) {
+      case "completed": return "Completed"
+      case "in-progress": return "In Progress"
+      case "upcoming": return "Upcoming"
+    }
   }
 
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <Sparkles className="h-4 w-4 text-primary" />
-        <h3 className="text-sm font-semibold">Learning Path</h3>
+        <h3 className="text-sm font-semibold">{"Learning Path"}</h3>
         <Badge variant="secondary" className="text-[10px]">
-          {completedNodes.size}/{items.length} completed
+          {completedIds.size}/{items.length} {"completed"}
         </Badge>
       </div>
 
@@ -94,7 +94,7 @@ export function LearningPath({ items }: LearningPathProps) {
             const level = item.level?.toLowerCase() || "intermediate"
 
             return (
-              <div key={index} className="flex items-start">
+              <div key={item.id} className="flex items-start">
                 <motion.div
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -145,7 +145,7 @@ export function LearningPath({ items }: LearningPathProps) {
                           config.text
                         )}
                       >
-                        {config.label}
+                        {getStatusLabel(status)}
                       </Badge>
                     </div>
                   </button>
@@ -184,7 +184,7 @@ export function LearningPath({ items }: LearningPathProps) {
                               ))}
                               {item.steps.length > 3 && (
                                 <p className="text-[10px] text-muted-foreground">
-                                  +{item.steps.length - 3} more steps
+                                  {`+${item.steps.length - 3} more steps`}
                                 </p>
                               )}
                             </div>
@@ -193,7 +193,7 @@ export function LearningPath({ items }: LearningPathProps) {
                                 onClick={(e) => markComplete(index, e)}
                                 className="w-full rounded-md bg-primary/10 px-2 py-1 text-[10px] font-medium text-primary transition-colors hover:bg-primary/20"
                               >
-                                Mark Complete
+                                {"Mark Complete"}
                               </button>
                             )}
                           </CardContent>

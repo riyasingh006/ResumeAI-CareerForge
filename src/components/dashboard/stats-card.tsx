@@ -86,7 +86,7 @@ export default function StatsCard({
             >
               {trend === "up" ? "+" : "-"}{trendValue}
             </span>
-            <span className="text-xs text-muted-foreground">vs last month</span>
+            <span className="text-xs text-muted-foreground">{"vs last month"}</span>
           </div>
         </div>
         <div

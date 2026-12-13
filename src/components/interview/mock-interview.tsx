@@ -15,7 +15,7 @@ import {
   Brain,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import type { InterviewQuestion } from "@/types"
+import type { InterviewQuestion } from "@/types/interview"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -156,14 +156,14 @@ export function MockInterview({ questions, onComplete }: MockInterviewProps) {
           >
             <CheckCircle2 className="h-16 w-16 text-emerald-500" />
           </motion.div>
-          <h3 className="text-xl font-semibold">Mock Interview Complete!</h3>
+          <h3 className="text-xl font-semibold">{"Mock Interview Complete!"}</h3>
           <p className="text-muted-foreground text-center max-w-md">
-            You answered {answeredCount} out of {questions.length} questions.
-            Your AI feedback is being generated below.
+            {"You answered"} {answeredCount} {"out of"} {questions.length} {"questions."}
+            {" "}{"Your AI feedback is being generated below."}
           </p>
           <Button variant="outline" onClick={handleRestart} className="gap-2">
             <RotateCcw className="h-4 w-4" />
-            Start Again
+            {"Start Again"}
           </Button>
         </CardContent>
       </Card>
@@ -177,7 +177,7 @@ export function MockInterview({ questions, onComplete }: MockInterviewProps) {
           <div className="flex items-center justify-between">
             <CardTitle className="text-base flex items-center gap-2">
               <Brain className="h-4 w-4 text-primary" />
-              Mock Interview
+              {"Mock Interview"}
             </CardTitle>
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5">
@@ -205,12 +205,12 @@ export function MockInterview({ questions, onComplete }: MockInterviewProps) {
             <CardContent className="p-6 space-y-5">
               <div className="flex items-start gap-3">
                 <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
-                  Q{currentIndex + 1}
+                  {`Q${currentIndex + 1}`}
                 </div>
                 <div className="flex-1 space-y-2">
                   <div className="flex flex-wrap gap-2">
                     <Badge variant="outline" className="text-[10px] capitalize">
-                      {currentQuestion.category}
+                      {({ technical: "Technical", hr: "HR", behavioral: "Behavioral", coding: "Coding", "resume-based": "Resume-based" } as Record<string, string>)[currentQuestion.category] || currentQuestion.category}
                     </Badge>
                     <Badge
                       variant="outline"
@@ -224,7 +224,7 @@ export function MockInterview({ questions, onComplete }: MockInterviewProps) {
                           "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/20"
                       )}
                     >
-                      {currentQuestion.difficulty}
+                      {({ easy: "Easy", medium: "Medium", hard: "Hard" } as Record<string, string>)[currentQuestion.difficulty] || currentQuestion.difficulty}
                     </Badge>
                   </div>
                   <p className="text-base font-medium leading-relaxed">
@@ -236,12 +236,12 @@ export function MockInterview({ questions, onComplete }: MockInterviewProps) {
               <div className="space-y-2">
                 <label className="flex items-center gap-2 text-sm font-medium">
                   <MessageSquare className="h-4 w-4 text-muted-foreground" />
-                  Your Answer
+                  {"Your Answer"}
                 </label>
                 <Textarea
                   value={currentAnswer}
                   onChange={(e) => setCurrentAnswer(e.target.value)}
-                  placeholder="Type your answer here... Take your time to think through your response."
+                  placeholder={"Type your answer here... Take your time to think through your response."}
                   className="min-h-[180px] text-sm leading-relaxed resize-y"
                 />
               </div>
@@ -260,22 +260,22 @@ export function MockInterview({ questions, onComplete }: MockInterviewProps) {
               className="gap-1.5"
             >
               <ChevronLeft className="h-4 w-4" />
-              Previous
+              {"Previous"}
             </Button>
             <div className="flex items-center gap-2">
               <Button variant="ghost" onClick={handleSkip} className="gap-1.5 text-muted-foreground">
                 <SkipForward className="h-4 w-4" />
-                Skip
+                {"Skip"}
               </Button>
               <Button onClick={handleNext} className="gap-1.5">
                 {currentIndex === questions.length - 1 ? (
                   <>
-                    Finish
+                    {"Finish"}
                     <CheckCircle2 className="h-4 w-4" />
                   </>
                 ) : (
                   <>
-                    Next
+                    {"Next"}
                     <ChevronRight className="h-4 w-4" />
                   </>
                 )}

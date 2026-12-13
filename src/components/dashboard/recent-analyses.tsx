@@ -16,18 +16,19 @@ function scoreBadgeVariant(score: number): "success" | "info" | "warning" | "des
 }
 
 function EmptyState() {
+
   return (
     <div className="flex flex-col items-center justify-center py-16">
       <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-muted/50">
         <Inbox className="h-10 w-10 text-muted-foreground/50" />
       </div>
-      <h3 className="mb-1 text-lg font-semibold">No analyses yet</h3>
+      <h3 className="mb-1 text-lg font-semibold">{"No analyses yet"}</h3>
       <p className="mb-6 max-w-sm text-center text-sm text-muted-foreground">
-        Upload your first resume to get an AI-powered ATS score and detailed feedback.
+        {"Upload your first resume to get an AI-powered ATS score and detailed feedback."}
       </p>
       <Button size="sm">
         <FileText className="mr-2 h-4 w-4" />
-        Upload Resume
+        {"Upload Resume"}
       </Button>
     </div>
   )
@@ -56,7 +57,7 @@ export default function RecentAnalyses({
         className="overflow-hidden rounded-2xl border border-white/20 bg-white/10 backdrop-blur-md dark:border-white/10 dark:bg-white/5"
       >
         <div className="border-b border-white/10 px-6 py-4">
-          <h3 className="text-lg font-semibold">Recent Analyses</h3>
+          <h3 className="text-lg font-semibold">{"Recent Analyses"}</h3>
         </div>
         <EmptyState />
       </motion.div>
@@ -71,9 +72,9 @@ export default function RecentAnalyses({
       className="overflow-hidden rounded-2xl border border-white/20 bg-white/10 backdrop-blur-md dark:border-white/10 dark:bg-white/5"
     >
       <div className="border-b border-white/10 px-6 py-4">
-        <h3 className="text-lg font-semibold">Recent Analyses</h3>
+        <h3 className="text-lg font-semibold">{"Recent Analyses"}</h3>
         <p className="mt-0.5 text-sm text-muted-foreground">
-          Your latest resume evaluations
+          {"Your latest resume evaluations"}
         </p>
       </div>
 
@@ -81,10 +82,10 @@ export default function RecentAnalyses({
         <table className="w-full">
           <thead>
             <tr className="border-b border-white/10 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              <th className="px-6 py-3">File Name</th>
-              <th className="px-6 py-3">Score</th>
-              <th className="px-6 py-3">Date</th>
-              <th className="px-6 py-3 text-right">Actions</th>
+              <th className="px-6 py-3">{"File Name"}</th>
+              <th className="px-6 py-3">{"Score"}</th>
+              <th className="px-6 py-3">{"Date"}</th>
+              <th className="px-6 py-3 text-right">{"Actions"}</th>
             </tr>
           </thead>
           <tbody>

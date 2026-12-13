@@ -83,14 +83,14 @@ export function ExperienceForm({ experience, onChange }: ExperienceFormProps) {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Experience</h2>
+          <h2 className="text-2xl font-bold tracking-tight">{"Experience"}</h2>
           <p className="text-muted-foreground mt-1">
-            Add your work experience, starting with the most recent.
+            {"Add your work experience, starting with the most recent."}
           </p>
         </div>
         <Button onClick={addExperience} size="sm">
           <Plus className="h-4 w-4 mr-1" />
-          Add Experience
+          {"Add Experience"}
         </Button>
       </div>
 
@@ -104,13 +104,13 @@ export function ExperienceForm({ experience, onChange }: ExperienceFormProps) {
             <Card className="border-dashed">
               <CardContent className="flex flex-col items-center justify-center py-12 text-center">
                 <Briefcase className="h-12 w-12 text-muted-foreground/50 mb-4" />
-                <h3 className="text-lg font-medium">No experience added yet</h3>
+                <h3 className="text-lg font-medium">{"No experience added yet"}</h3>
                 <p className="text-sm text-muted-foreground mt-1 mb-4">
-                  Click the button above to add your work experience.
+                  {"Click the button above to add your work experience."}
                 </p>
                 <Button onClick={addExperience} variant="outline" size="sm">
                   <Plus className="h-4 w-4 mr-1" />
-                  Add Your First Experience
+                  {"Add Your First Experience"}
                 </Button>
               </CardContent>
             </Card>
@@ -181,9 +181,9 @@ export function ExperienceForm({ experience, onChange }: ExperienceFormProps) {
                     <div className="px-4 pb-4 space-y-4 border-t">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
                         <div className="space-y-2">
-                          <Label>Position / Title *</Label>
+                          <Label>{"Position / Title *"}</Label>
                           <Input
-                            placeholder="Software Engineer"
+                            placeholder={"Software Engineer"}
                             value={exp.position}
                             onChange={(e) =>
                               updateExperience(index, "position", e.target.value)
@@ -191,9 +191,9 @@ export function ExperienceForm({ experience, onChange }: ExperienceFormProps) {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Company *</Label>
+                          <Label>{"Company *"}</Label>
                           <Input
-                            placeholder="Google"
+                            placeholder={"Google"}
                             value={exp.company}
                             onChange={(e) =>
                               updateExperience(index, "company", e.target.value)
@@ -201,9 +201,9 @@ export function ExperienceForm({ experience, onChange }: ExperienceFormProps) {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Location</Label>
+                          <Label>{"Location"}</Label>
                           <Input
-                            placeholder="Mountain View, CA"
+                            placeholder={"Mountain View, CA"}
                             value={exp.location}
                             onChange={(e) =>
                               updateExperience(index, "location", e.target.value)
@@ -212,7 +212,7 @@ export function ExperienceForm({ experience, onChange }: ExperienceFormProps) {
                         </div>
                         <div className="space-y-2">
                           <div className="flex items-center gap-2">
-                            <Label>Start Date</Label>
+                            <Label>{"Start Date"}</Label>
                           </div>
                           <Input
                             type="month"
@@ -223,7 +223,7 @@ export function ExperienceForm({ experience, onChange }: ExperienceFormProps) {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>End Date</Label>
+                          <Label>{"End Date"}</Label>
                           <Input
                             type="month"
                             value={exp.endDate}
@@ -247,15 +247,15 @@ export function ExperienceForm({ experience, onChange }: ExperienceFormProps) {
                             className="h-4 w-4 rounded border-gray-300"
                           />
                           <Label htmlFor={`current-${index}`} className="cursor-pointer">
-                            Currently working here
+                            {"Currently working here"}
                           </Label>
                         </div>
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Description</Label>
+                        <Label>{"Description"}</Label>
                         <Textarea
-                          placeholder="Describe your role and responsibilities..."
+                          placeholder={"Describe your role and responsibilities..."}
                           rows={3}
                           value={exp.description}
                           onChange={(e) =>
@@ -265,10 +265,10 @@ export function ExperienceForm({ experience, onChange }: ExperienceFormProps) {
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Key Achievements / Highlights</Label>
+                        <Label>{"Key Achievements / Highlights"}</Label>
                         <div className="flex gap-2">
                           <Input
-                            placeholder="e.g., Increased revenue by 30% through..."
+                            placeholder={"e.g., Increased revenue by 30% through..."}
                             value={highlightInputs[index] || ""}
                             onChange={(e) =>
                               setHighlightInputs((prev) => ({

@@ -27,31 +27,19 @@ interface AIAnalysisPanelProps {
   analysis: AIAnalysis
 }
 
-const TAB_ITEMS = [
-  { value: "summary", label: "Summary", icon: FileText },
-  { value: "strengths", label: "Strengths", icon: CheckCircle2 },
-  { value: "weaknesses", label: "Weaknesses", icon: AlertTriangle },
-  { value: "suggestions", label: "Suggestions", icon: Lightbulb },
-  { value: "keywords", label: "Keywords", icon: Key },
-  { value: "grammar", label: "Grammar", icon: SpellCheck },
-  { value: "formatting", label: "Formatting", icon: Palette },
-] as const
-
-interface CollapsibleSectionProps {
-  title: string
-  icon: React.ReactNode
-  count?: number
-  defaultOpen?: boolean
-  children: React.ReactNode
-}
-
 function CollapsibleSection({
   title,
   icon,
   count,
   defaultOpen = false,
   children,
-}: CollapsibleSectionProps) {
+}: {
+  title: string
+  icon: React.ReactNode
+  count?: number
+  defaultOpen?: boolean
+  children: React.ReactNode
+}) {
   const [isOpen, setIsOpen] = useState(defaultOpen)
 
   return (
@@ -124,9 +112,20 @@ function AnalysisList({
 }
 
 export function AIAnalysisPanel({ analysis }: AIAnalysisPanelProps) {
+
+  const TAB_ITEMS = [
+    { value: "summary", label: "Summary", icon: FileText },
+    { value: "strengths", label: "Strengths", icon: CheckCircle2 },
+    { value: "weaknesses", label: "Weaknesses", icon: AlertTriangle },
+    { value: "suggestions", label: "Suggestions", icon: Lightbulb },
+    { value: "keywords", label: "Keywords", icon: Key },
+    { value: "grammar", label: "Grammar", icon: SpellCheck },
+    { value: "formatting", label: "Formatting", icon: Palette },
+  ]
+
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold">AI Analysis</h3>
+      <h3 className="text-lg font-semibold">{"AI Analysis"}</h3>
       <Tabs defaultValue="summary" className="w-full">
         <TabsList className="w-full flex flex-wrap h-auto gap-1 bg-muted/50 p-1">
           {TAB_ITEMS.map(({ value, label, icon: Icon }) => (
@@ -153,11 +152,11 @@ export function AIAnalysisPanel({ analysis }: AIAnalysisPanelProps) {
               </p>
               <div className="mt-4 grid grid-cols-2 gap-4">
                 <div className="rounded-lg bg-background/50 p-3 text-center">
-                  <p className="text-xs text-muted-foreground">Recruiter Impression</p>
+                  <p className="text-xs text-muted-foreground">{"Recruiter Impression"}</p>
                   <p className="mt-1 text-sm font-medium">{analysis.recruiterImpression}</p>
                 </div>
                 <div className="rounded-lg bg-background/50 p-3 text-center">
-                  <p className="text-xs text-muted-foreground">Resume Ranking</p>
+                  <p className="text-xs text-muted-foreground">{"Resume Ranking:"}</p>
                   <p className="mt-1 text-sm font-medium">{analysis.resumeRanking}</p>
                 </div>
               </div>
@@ -191,7 +190,7 @@ export function AIAnalysisPanel({ analysis }: AIAnalysisPanelProps) {
               className="space-y-4"
             >
               <CollapsibleSection
-                title="Achievements"
+                title={"Achievements"}
                 icon={<Star className="h-4 w-4 text-yellow-500" />}
                 count={analysis.achievementSuggestions.length}
                 defaultOpen
@@ -203,7 +202,7 @@ export function AIAnalysisPanel({ analysis }: AIAnalysisPanelProps) {
               </CollapsibleSection>
 
               <CollapsibleSection
-                title="Projects"
+                title={"Projects"}
                 icon={<FolderGit2 className="h-4 w-4 text-blue-500" />}
                 count={analysis.projectSuggestions.length}
               >
@@ -214,7 +213,7 @@ export function AIAnalysisPanel({ analysis }: AIAnalysisPanelProps) {
               </CollapsibleSection>
 
               <CollapsibleSection
-                title="Certifications"
+                title={"Certifications"}
                 icon={<Award className="h-4 w-4 text-purple-500" />}
                 count={analysis.certificationSuggestions.length}
               >
@@ -225,7 +224,7 @@ export function AIAnalysisPanel({ analysis }: AIAnalysisPanelProps) {
               </CollapsibleSection>
 
               <CollapsibleSection
-                title="Internships"
+                title={"Internships"}
                 icon={<Briefcase className="h-4 w-4 text-indigo-500" />}
                 count={analysis.internshipSuggestions.length}
               >
@@ -247,7 +246,7 @@ export function AIAnalysisPanel({ analysis }: AIAnalysisPanelProps) {
                 <div>
                   <h4 className="text-sm font-medium mb-2 flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                    Strengths
+                    {"Strengths:"}
                   </h4>
                   <div className="flex flex-wrap gap-2">
                     {analysis.strengths.map((s, i) => (
@@ -260,7 +259,7 @@ export function AIAnalysisPanel({ analysis }: AIAnalysisPanelProps) {
                 <div>
                   <h4 className="text-sm font-medium mb-2 flex items-center gap-2">
                     <GraduationCap className="h-4 w-4 text-blue-500" />
-                    Salary Estimate
+                    {"Salary Estimate:"}
                   </h4>
                   <p className="text-lg font-bold text-primary">
                     {analysis.salaryEstimate}

@@ -136,33 +136,39 @@ const HEALTH_ITEMS = [
   },
 ]
 
-const statusConfig = {
-  operational: {
-    label: "Operational",
-    color: "text-emerald-500",
-    bg: "bg-emerald-500/10",
-    dot: "bg-emerald-500",
-  },
-  degraded: {
-    label: "Degraded",
-    color: "text-amber-500",
-    bg: "bg-amber-500/10",
-    dot: "bg-amber-500",
-  },
-  down: {
-    label: "Down",
-    color: "text-red-500",
-    bg: "bg-red-500/10",
-    dot: "bg-red-500",
-  },
-}
-
 export default function AdminPage() {
   const [isRefreshing, setIsRefreshing] = useState(false)
 
   const handleRefresh = () => {
     setIsRefreshing(true)
     setTimeout(() => setIsRefreshing(false), 2000)
+  }
+
+  const statusLabels: Record<string, string> = {
+    operational: "Operational",
+    degraded: "Degraded",
+    down: "Down",
+  }
+
+  const statusConfig = {
+    operational: {
+      label: "Operational",
+      color: "text-emerald-500",
+      bg: "bg-emerald-500/10",
+      dot: "bg-emerald-500",
+    },
+    degraded: {
+      label: "Degraded",
+      color: "text-amber-500",
+      bg: "bg-amber-500/10",
+      dot: "bg-amber-500",
+    },
+    down: {
+      label: "Down",
+      color: "text-red-500",
+      bg: "bg-red-500/10",
+      dot: "bg-red-500",
+    },
   }
 
   return (
@@ -173,9 +179,9 @@ export default function AdminPage() {
             <Shield className="h-5 w-5 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Admin Panel</h1>
+            <h1 className="text-2xl font-bold tracking-tight">{"Admin Panel"}</h1>
             <p className="text-sm text-muted-foreground">
-              Platform management and monitoring
+              {"Platform management and monitoring"}
             </p>
           </div>
         </div>
@@ -187,7 +193,7 @@ export default function AdminPage() {
           <RefreshCw
             className={`mr-2 h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`}
           />
-          Refresh
+          {"Refresh"}
         </Button>
       </div>
 
@@ -199,12 +205,11 @@ export default function AdminPage() {
         </div>
 
         <div className="space-y-6">
-          {/* Recent Activity */}
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base">
                 <Clock className="h-4 w-4 text-violet-500" />
-                Recent Activity
+                {"Recent Activity"}
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
@@ -232,12 +237,11 @@ export default function AdminPage() {
             </CardContent>
           </Card>
 
-          {/* System Health */}
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base">
                 <Server className="h-4 w-4 text-violet-500" />
-                System Health
+                {"System Health"}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -256,7 +260,7 @@ export default function AdminPage() {
                       <div>
                         <p className="text-sm font-medium">{item.name}</p>
                         <p className="text-xs text-muted-foreground">
-                          {item.latency} latency
+                          {`${item.latency} latency`}
                         </p>
                       </div>
                     </div>
@@ -284,19 +288,19 @@ export default function AdminPage() {
 
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">CPU Usage</span>
+                  <span className="text-muted-foreground">{"CPU Usage"}</span>
                   <span className="font-mono font-medium">34%</span>
                 </div>
                 <Progress value={34} className="h-1.5" />
 
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Memory</span>
+                  <span className="text-muted-foreground">{"Memory"}</span>
                   <span className="font-mono font-medium">62%</span>
                 </div>
                 <Progress value={62} className="h-1.5" />
 
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Disk</span>
+                  <span className="text-muted-foreground">{"Disk"}</span>
                   <span className="font-mono font-medium">41%</span>
                 </div>
                 <Progress value={41} className="h-1.5" />

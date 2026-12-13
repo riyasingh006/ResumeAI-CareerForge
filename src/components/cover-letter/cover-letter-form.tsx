@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useCallback } from "react"
 import { motion } from "framer-motion"
 import {
   Sparkles,
@@ -12,8 +12,6 @@ import {
   Loader2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
   Select,
@@ -22,7 +20,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { SearchableSelect } from "@/components/ui/searchable-select"
 import { cn } from "@/lib/utils"
+import { JOB_TITLES } from "@/lib/job-titles"
+import { COMPANIES } from "@/lib/companies"
 import type { CoverLetterType } from "@/types"
 
 interface CoverLetterFormProps {
@@ -35,53 +36,34 @@ interface CoverLetterFormProps {
   isGenerating: boolean
 }
 
-const LETTER_TYPES: {
-  id: CoverLetterType
-  label: string
-  description: string
-  icon: React.ElementType
-  color: string
-}[] = [
-  {
-    id: "professional",
-    label: "Professional",
-    description: "Standard cover letter for experienced professionals",
-    icon: Briefcase,
-    color: "text-blue-600 bg-blue-50 dark:bg-blue-950/30 dark:text-blue-400",
-  },
-  {
-    id: "internship",
-    label: "Internship",
-    description: "Tailored for internship applications",
-    icon: GraduationCap,
-    color:
-      "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 dark:text-emerald-400",
-  },
-  {
-    id: "sde",
-    label: "SDE",
-    description: "Software Development Engineer focused",
-    icon: Code2,
-    color:
-      "text-violet-600 bg-violet-50 dark:bg-violet-950/30 dark:text-violet-400",
-  },
-  {
-    id: "ai-engineer",
-    label: "AI Engineer",
-    description: "For AI/ML engineering roles",
-    icon: Brain,
-    color:
-      "text-amber-600 bg-amber-50 dark:bg-amber-950/30 dark:text-amber-400",
-  },
-  {
-    id: "data-scientist",
-    label: "Data Scientist",
-    description: "For data science and analytics roles",
-    icon: BarChart3,
-    color:
-      "text-rose-600 bg-rose-50 dark:bg-rose-950/30 dark:text-rose-400",
-  },
+const TONES = [
+  "Formal",
+  "Professional",
+  "Conversational",
+  "Friendly",
+  "Confident",
+  "Enthusiastic",
+  "Persuasive",
+  "Executive",
+  "Technical",
+  "ATS Optimized",
 ]
+
+function loadRecent(key: string): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(key) || "[]")
+  } catch {
+    return []
+  }
+}
+
+function saveRecent(key: string, value: string) {
+  try {
+    const current = loadRecent(key)
+    const updated = [value, ...current.filter((v) => v !== value)].slice(0, 8)
+    localStorage.setItem(key, JSON.stringify(updated))
+  } catch {}
+}
 
 export function CoverLetterForm({ onGenerate, isGenerating }: CoverLetterFormProps) {
   const [selectedType, setSelectedType] = useState<CoverLetterType>("professional")
@@ -91,10 +73,71 @@ export function CoverLetterForm({ onGenerate, isGenerating }: CoverLetterFormPro
 
   const canGenerate = jobTitle.trim() && company.trim() && !isGenerating
 
+  const recentTitles = loadRecent("recent-job-titles")
+  const recentCompanies = loadRecent("recent-companies")
+
+  const handleJobTitleChange = useCallback((val: string) => {
+    setJobTitle(val)
+    saveRecent("recent-job-titles", val)
+  }, [])
+
+  const handleCompanyChange = useCallback((val: string) => {
+    setCompany(val)
+    saveRecent("recent-companies", val)
+  }, [])
+
+  const LETTER_TYPES: {
+    id: CoverLetterType
+    label: string
+    desc: string
+    icon: React.ElementType
+    color: string
+  }[] = [
+    {
+      id: "professional",
+      label: "Professional",
+      desc: "Standard cover letter for experienced professionals",
+      icon: Briefcase,
+      color: "text-blue-600 bg-blue-50 dark:bg-blue-950/30 dark:text-blue-400",
+    },
+    {
+      id: "internship",
+      label: "Internship",
+      desc: "Tailored for internship applications",
+      icon: GraduationCap,
+      color:
+        "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 dark:text-emerald-400",
+    },
+    {
+      id: "sde",
+      label: "SDE",
+      desc: "Software Development Engineer focused",
+      icon: Code2,
+      color:
+        "text-violet-600 bg-violet-50 dark:bg-violet-950/30 dark:text-violet-400",
+    },
+    {
+      id: "ai-engineer",
+      label: "AI Engineer",
+      desc: "For AI/ML engineering roles",
+      icon: Brain,
+      color:
+        "text-amber-600 bg-amber-50 dark:bg-amber-950/30 dark:text-amber-400",
+    },
+    {
+      id: "data-scientist",
+      label: "Data Scientist",
+      desc: "For data science and analytics roles",
+      icon: BarChart3,
+      color:
+        "text-rose-600 bg-rose-50 dark:bg-rose-950/30 dark:text-rose-400",
+    },
+  ]
+
   return (
     <div className="space-y-6">
       <div className="space-y-4">
-        <Label className="text-base font-semibold">Cover Letter Type</Label>
+        <Label className="text-base font-semibold">{"Cover Letter Type"}</Label>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {LETTER_TYPES.map((type) => {
             const Icon = type.icon
@@ -117,7 +160,7 @@ export function CoverLetterForm({ onGenerate, isGenerating }: CoverLetterFormPro
                 </div>
                 <h3 className="font-semibold text-sm">{type.label}</h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  {type.description}
+                  {type.desc}
                 </p>
                 {isSelected && (
                   <div className="absolute top-2 right-2 h-2 w-2 rounded-full bg-primary" />
@@ -131,38 +174,46 @@ export function CoverLetterForm({ onGenerate, isGenerating }: CoverLetterFormPro
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="job-title">
-            Job Title <span className="text-destructive">*</span>
+            {"Job Title *"}
           </Label>
-          <Input
-            id="job-title"
-            placeholder="Senior Software Engineer"
+          <SearchableSelect
+            options={JOB_TITLES}
             value={jobTitle}
-            onChange={(e) => setJobTitle(e.target.value)}
+            onChange={handleJobTitleChange}
+            placeholder={"e.g. Senior Software Engineer"}
+            recentlyUsed={recentTitles}
+            allowCustom={true}
+            emptyMessage={"No matching roles. Type to add a custom title."}
           />
         </div>
         <div className="space-y-2">
           <Label htmlFor="company-name">
-            Company Name <span className="text-destructive">*</span>
+            {"Company Name *"}
           </Label>
-          <Input
-            id="company-name"
-            placeholder="Google"
+          <SearchableSelect
+            options={COMPANIES}
             value={company}
-            onChange={(e) => setCompany(e.target.value)}
+            onChange={handleCompanyChange}
+            placeholder={"e.g. Google"}
+            recentlyUsed={recentCompanies}
+            allowCustom={true}
+            emptyMessage={"No matching companies. Type to add a custom company."}
           />
         </div>
       </div>
 
       <div className="space-y-2">
-        <Label>Tone</Label>
+        <Label>{"Tone"}</Label>
         <Select value={tone} onValueChange={setTone}>
           <SelectTrigger className="w-full md:w-60">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="formal">Formal</SelectItem>
-            <SelectItem value="conversational">Conversational</SelectItem>
-            <SelectItem value="enthusiastic">Enthusiastic</SelectItem>
+          <SelectContent position="popper">
+            {TONES.map((t) => (
+              <SelectItem key={t.toLowerCase()} value={t.toLowerCase()}>
+                {t}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
@@ -178,12 +229,12 @@ export function CoverLetterForm({ onGenerate, isGenerating }: CoverLetterFormPro
         {isGenerating ? (
           <>
             <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-            Generating...
+            {"Generating..."}
           </>
         ) : (
           <>
             <Sparkles className="h-4 w-4 mr-2" />
-            Generate Cover Letter
+            {"Generate Cover Letter"}
           </>
         )}
       </Button>

@@ -575,13 +575,21 @@ const MOCK_CANDIDATES: Candidate[] = [
   },
 ]
 
-const sortOptions = [
+const sortOptionKeys = [
   { value: "score-desc", label: "Score (High to Low)" },
   { value: "score-asc", label: "Score (Low to High)" },
   { value: "name-asc", label: "Name (A-Z)" },
   { value: "name-desc", label: "Name (Z-A)" },
   { value: "date-desc", label: "Newest First" },
   { value: "date-asc", label: "Oldest First" },
+]
+
+const statKeys = [
+  { label: "Total", color: "text-foreground" },
+  { label: "Avg Score", color: "text-violet-500" },
+  { label: "Shortlisted", color: "text-emerald-500" },
+  { label: "Interviews", color: "text-blue-500" },
+  { label: "Rejected", color: "text-red-500" },
 ]
 
 export default function RecruiterDashboard() {
@@ -779,6 +787,13 @@ export default function RecruiterDashboard() {
     [allCandidates]
   )
 
+  const statValues = [stats.total, `${stats.avgScore}%`, stats.shortlisted, stats.interviews, stats.rejected]
+
+  const sortOptions = sortOptionKeys.map((opt) => ({
+    value: opt.value,
+    label: opt.label,
+  }))
+
   return (
     <div className="flex h-[calc(100vh-4rem)]">
       <FilterSidebar
@@ -794,10 +809,10 @@ export default function RecruiterDashboard() {
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h1 className="text-2xl font-bold tracking-tight">
-                  Recruiter Dashboard
+                  {"Recruiter Dashboard"}
                 </h1>
                 <p className="text-sm text-muted-foreground">
-                  Manage and review candidate resumes
+                  {"Manage and review candidate resumes"}
                 </p>
               </div>
               <Button
@@ -811,20 +826,14 @@ export default function RecruiterDashboard() {
             </div>
 
             <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">
-              {[
-                { label: "Total", value: stats.total, color: "text-foreground" },
-                { label: "Avg Score", value: `${stats.avgScore}%`, color: "text-violet-500" },
-                { label: "Shortlisted", value: stats.shortlisted, color: "text-emerald-500" },
-                { label: "Interviews", value: stats.interviews, color: "text-blue-500" },
-                { label: "Rejected", value: stats.rejected, color: "text-red-500" },
-              ].map((stat) => (
+              {statKeys.map((stat, i) => (
                 <div
                   key={stat.label}
                   className="rounded-lg border bg-background/50 px-3 py-2"
                 >
                   <p className="text-xs text-muted-foreground">{stat.label}</p>
                   <p className={`text-lg font-bold ${stat.color}`}>
-                    {stat.value}
+                    {statValues[i]}
                   </p>
                 </div>
               ))}
@@ -834,7 +843,7 @@ export default function RecruiterDashboard() {
               <div className="relative flex-1 max-w-md">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  placeholder="Search by name, email, skill, or location..."
+                  placeholder={"Search by name, email, skill, or location..."}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="pl-10"
@@ -885,9 +894,9 @@ export default function RecruiterDashboard() {
               <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-muted">
                 <Users className="h-10 w-10 text-muted-foreground/50" />
               </div>
-              <h3 className="mb-2 text-lg font-semibold">No candidates found</h3>
+              <h3 className="mb-2 text-lg font-semibold">{"No candidates found"}</h3>
               <p className="max-w-sm text-sm text-muted-foreground">
-                Try adjusting your search or filters to find matching candidates.
+                {"Try adjusting your search or filters to find matching candidates."}
               </p>
             </div>
           ) : viewMode === "grid" ? (

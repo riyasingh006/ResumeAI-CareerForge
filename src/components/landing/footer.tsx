@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { motion } from "framer-motion"
-import { FileText, Send } from "lucide-react"
+import { FileText, Send, Star, Mail, Phone, MapPin, Clock } from "lucide-react"
 import { useState } from "react"
 
 function GithubIcon({ className }: { className?: string }) {
@@ -29,42 +29,62 @@ function LinkedinIcon({ className }: { className?: string }) {
   )
 }
 
+function DiscordIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+      <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z" />
+    </svg>
+  )
+}
+
 const footerLinks = {
   Product: [
     { label: "Resume Analysis", href: "/upload" },
-    { label: "ATS Scoring", href: "/analysis" },
+    { label: "ATS Score Checker", href: "/analysis" },
+    { label: "Resume Builder", href: "/builder" },
+    { label: "Cover Letter Generator", href: "/cover-letter" },
+    { label: "Interview Preparation", href: "/interview" },
     { label: "Job Matching", href: "/upload" },
-    { label: "Cover Letter", href: "/cover-letter" },
-    { label: "Interview Prep", href: "/interview" },
-    { label: "Skill Gap", href: "/skill-gap" },
+    { label: "Resume Templates", href: "/templates" },
+    { label: "Career Dashboard", href: "/dashboard" },
   ],
   Company: [
     { label: "About Us", href: "/about" },
+    { label: "Pricing", href: "/#pricing" },
     { label: "Blog", href: "/blog" },
     { label: "Careers", href: "/careers" },
-    { label: "Press Kit", href: "/press" },
+    { label: "Success Stories", href: "/stories" },
     { label: "Partners", href: "/partners" },
+    { label: "Affiliate Program", href: "/affiliate" },
+    { label: "Contact", href: "/contact" },
   ],
   Resources: [
     { label: "Documentation", href: "/docs" },
     { label: "API Reference", href: "/api-docs" },
-    { label: "Resume Templates", href: "/templates" },
+    { label: "Help Center", href: "/help" },
     { label: "Career Guides", href: "/guides" },
+    { label: "Interview Tips", href: "/tips" },
+    { label: "Resume Examples", href: "/examples" },
+    { label: "Release Notes", href: "/changelog" },
     { label: "Community", href: "/community" },
   ],
   Legal: [
     { label: "Privacy Policy", href: "/privacy" },
     { label: "Terms of Service", href: "/terms" },
     { label: "Cookie Policy", href: "/cookies" },
-    { label: "GDPR", href: "/gdpr" },
+    { label: "Refund Policy", href: "/refund" },
     { label: "Security", href: "/security" },
+    { label: "GDPR", href: "/gdpr" },
+    { label: "Accessibility", href: "/accessibility" },
+    { label: "Status", href: "/status" },
   ],
 }
 
 const socialLinks = [
   { icon: GithubIcon, href: "https://github.com", label: "GitHub" },
-  { icon: TwitterIcon, href: "https://twitter.com", label: "Twitter" },
   { icon: LinkedinIcon, href: "https://linkedin.com", label: "LinkedIn" },
+  { icon: TwitterIcon, href: "https://twitter.com", label: "Twitter (X)" },
+  { icon: DiscordIcon, href: "https://discord.com", label: "Discord" },
 ]
 
 export default function Footer() {
@@ -81,12 +101,48 @@ export default function Footer() {
   }
 
   return (
-    <footer className="relative border-t border-gray-200/80 bg-white dark:border-white/10 dark:bg-gray-950">
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-violet-500 via-indigo-500 to-purple-500" />
+    <footer id="about" className="relative border-t border-gray-200 bg-white dark:border-[#2A2145] dark:bg-[#0A0514]">
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-violet-500/0 via-violet-500 to-violet-500/0" />
+      <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-violet-600/5 to-transparent pointer-events-none" />
 
+      {/* Top CTA */}
+      <div className="bg-white dark:bg-[#0A0514]">
+        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+          <div className="flex flex-col items-center justify-center gap-5 border-b border-gray-200/80 py-14 text-center dark:border-[#2A2145]">
+            <h3 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl dark:text-white">
+              Need help{" "}
+              <span className="bg-gradient-to-r from-violet-600 via-purple-600 to-blue-600 bg-clip-text text-transparent dark:from-violet-400 dark:via-purple-400 dark:to-blue-400">
+                choosing the right plan?
+              </span>
+            </h3>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Our support team usually replies within a few hours.
+            </p>
+            <div className="flex items-center gap-3">
+              <motion.button
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                className="rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-500/25 transition-all hover:shadow-xl hover:shadow-violet-500/30"
+              >
+                Contact Support
+              </motion.button>
+              <motion.button
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                className="rounded-xl border border-gray-300 bg-white px-6 py-2.5 text-sm font-semibold text-gray-700 transition-all hover:border-violet-300 hover:bg-violet-50 dark:border-white/20 dark:bg-transparent dark:text-gray-300 dark:hover:border-violet-500/50 dark:hover:bg-white/5"
+              >
+                Book a Demo
+              </motion.button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Footer */}
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <div className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-6">
-          <div className="lg:col-span-2">
+        <div className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-12">
+          {/* Brand Column */}
+          <div className="lg:col-span-4">
             <Link href="/" className="inline-flex items-center gap-2.5">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-indigo-600 shadow-md shadow-violet-500/20">
                 <FileText className="h-4 w-4 text-white" />
@@ -96,33 +152,42 @@ export default function Footer() {
               </span>
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-gray-500 dark:text-gray-400">
-              AI-powered resume analysis platform to help you land your dream
-              job. Trusted by 25,000+ professionals worldwide.
+              Build stronger resumes, improve ATS scores, and land more interviews with AI-powered career tools trusted by thousands of professionals.
             </p>
 
-            <div className="mt-6">
+            <div className="mt-5 flex items-center gap-1.5">
+              {[...Array(5)].map((_, i) => (
+                <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" />
+              ))}
+              <span className="ml-1 text-sm font-medium text-gray-900 dark:text-white">4.9/5 Rating</span>
+            </div>
+            <p className="mt-1 text-xs text-gray-500">
+              Trusted by 25,000+ users worldwide
+            </p>
+
+            <div className="mt-7">
               <h4 className="mb-3 text-sm font-semibold text-gray-900 dark:text-white">
-                Stay updated
+                Subscribe to our Newsletter
               </h4>
               <form onSubmit={handleSubscribe} className="flex gap-2">
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email"
-                  className="flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500 dark:border-white/20 dark:bg-white/5 dark:text-white dark:placeholder:text-gray-500"
+                  placeholder="Enter your email address"
+                  className="flex-1 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500 dark:border-white/10 dark:bg-white/5 dark:text-white dark:placeholder:text-gray-500"
                   required
                 />
                 <motion.button
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   type="submit"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-500/25 transition-all hover:shadow-lg"
+                  className="shrink-0 rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-violet-500/25 transition-all hover:shadow-lg"
                 >
-                  <Send className="h-4 w-4" />
+                  Subscribe
                 </motion.button>
               </form>
-              {subscribed && (
+              {subscribed ? (
                 <motion.p
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -130,12 +195,17 @@ export default function Footer() {
                 >
                   Thanks for subscribing!
                 </motion.p>
+              ) : (
+                <p className="mt-2 text-xs text-gray-500">
+                  No spam. Unsubscribe anytime.
+                </p>
               )}
             </div>
           </div>
 
+          {/* Link Columns */}
           {Object.entries(footerLinks).map(([category, links]) => (
-            <div key={category}>
+            <div key={category} className="lg:col-span-2">
               <h4 className="mb-4 text-sm font-semibold text-gray-900 dark:text-white">
                 {category}
               </h4>
@@ -144,9 +214,12 @@ export default function Footer() {
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-sm text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+                      className="group text-sm text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
                     >
-                      {link.label}
+                      <span className="relative inline-block">
+                        {link.label}
+                        <span className="absolute bottom-0 left-0 h-px w-0 bg-violet-400 transition-all duration-300 group-hover:w-full" />
+                      </span>
                     </Link>
                   </li>
                 ))}
@@ -154,13 +227,48 @@ export default function Footer() {
             </div>
           ))}
         </div>
+      </div>
 
-        <div className="flex flex-col items-center justify-between gap-4 border-t border-gray-200/80 py-8 sm:flex-row dark:border-white/10">
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            &copy; 2025 ResumeAI. All rights reserved.
+      {/* Contact Bar */}
+      <div className="mx-auto max-w-7xl px-6 pb-10 lg:px-8">
+        <div className="flex flex-col items-stretch gap-0 rounded-xl border border-gray-200 px-6 py-[18px] sm:flex-row sm:items-center sm:justify-between sm:divide-x sm:divide-gray-200 dark:border-white/[0.08] dark:divide-white/[0.08]">
+          <div className="group flex items-center gap-3 cursor-pointer rounded-lg px-4 py-2 sm:py-0 transition-all duration-300 ease-out hover:shadow-[0_0_18px_rgba(168,85,247,0.28)] hover:border-[rgba(168,85,247,0.45)] hover:-translate-y-0.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-100 transition-all duration-300 ease-out group-hover:bg-violet-200 group-hover:scale-[1.08] dark:bg-violet-500/10 dark:group-hover:bg-violet-500/20">
+              <Mail className="h-[18px] w-[18px] text-violet-600 dark:text-[#A855F7]" />
+            </div>
+            <span className="whitespace-nowrap text-[15px] font-medium text-gray-700 transition-colors duration-300 ease-out group-hover:text-gray-900 dark:text-[#E5E7EB] dark:group-hover:text-white">support@resumeai.com</span>
+          </div>
+          <div className="group flex items-center gap-3 cursor-pointer rounded-lg px-4 py-2 sm:py-0 transition-all duration-300 ease-out hover:shadow-[0_0_18px_rgba(168,85,247,0.28)] hover:border-[rgba(168,85,247,0.45)] hover:-translate-y-0.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-100 transition-all duration-300 ease-out group-hover:bg-violet-200 group-hover:scale-[1.08] dark:bg-violet-500/10 dark:group-hover:bg-violet-500/20">
+              <Phone className="h-[18px] w-[18px] text-violet-600 dark:text-[#A855F7]" />
+            </div>
+            <span className="whitespace-nowrap text-[15px] font-medium text-gray-700 transition-colors duration-300 ease-out group-hover:text-gray-900 dark:text-[#E5E7EB] dark:group-hover:text-white">+91 98765 43210</span>
+          </div>
+          <div className="group flex items-center gap-3 cursor-pointer rounded-lg px-4 py-2 sm:py-0 transition-all duration-300 ease-out hover:shadow-[0_0_18px_rgba(168,85,247,0.28)] hover:border-[rgba(168,85,247,0.45)] hover:-translate-y-0.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-100 transition-all duration-300 ease-out group-hover:bg-violet-200 group-hover:scale-[1.08] dark:bg-violet-500/10 dark:group-hover:bg-violet-500/20">
+              <MapPin className="h-[18px] w-[18px] text-violet-600 dark:text-[#A855F7]" />
+            </div>
+            <span className="whitespace-nowrap text-[15px] font-medium text-gray-700 transition-colors duration-300 ease-out group-hover:text-gray-900 dark:text-[#E5E7EB] dark:group-hover:text-white">Haryana, India</span>
+          </div>
+          <div className="group flex items-center gap-3 cursor-pointer rounded-lg px-4 py-2 sm:py-0 transition-all duration-300 ease-out hover:shadow-[0_0_18px_rgba(168,85,247,0.28)] hover:border-[rgba(168,85,247,0.45)] hover:-translate-y-0.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-100 transition-all duration-300 ease-out group-hover:bg-violet-200 group-hover:scale-[1.08] dark:bg-violet-500/10 dark:group-hover:bg-violet-500/20">
+              <Clock className="h-[18px] w-[18px] text-violet-600 dark:text-[#A855F7]" />
+            </div>
+            <span className="whitespace-nowrap text-[15px] font-medium text-gray-700 transition-colors duration-300 ease-out group-hover:text-gray-900 dark:text-[#E5E7EB] dark:group-hover:text-white">Mon – Fri | 9:00 AM – 6:00 PM (IST)</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Bar */}
+      <div className="border-t border-gray-200 dark:border-[#2A2145]">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 py-6 sm:flex-row lg:px-8">
+          <p className="text-sm text-gray-500">
+            © 2026 ResumeAI. All rights reserved.
           </p>
-
-          <div className="flex items-center gap-3">
+          <p className="text-sm text-gray-500">
+            Made with <span className="text-red-500">❤️</span> for job seekers worldwide.
+          </p>
+          <div className="flex items-center gap-2">
             {socialLinks.map((social) => (
               <motion.a
                 key={social.label}
@@ -169,7 +277,7 @@ export default function Footer() {
                 rel="noopener noreferrer"
                 whileHover={{ scale: 1.1, y: -2 }}
                 whileTap={{ scale: 0.95 }}
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition-colors hover:border-violet-300 hover:text-violet-600 dark:border-white/10 dark:text-gray-400 dark:hover:border-violet-500/50 dark:hover:text-violet-400"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-400 transition-all duration-300 hover:border-violet-300 hover:bg-violet-50 hover:text-violet-600 dark:border-white/10 dark:hover:border-violet-500/50 dark:hover:bg-white/5 dark:hover:text-violet-400"
                 aria-label={social.label}
               >
                 <social.icon className="h-4 w-4" />

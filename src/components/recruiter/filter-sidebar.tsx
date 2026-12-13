@@ -26,7 +26,6 @@ const AVAILABLE_SKILLS = [
 ]
 
 const EXPERIENCE_LEVELS = [
-  "Any Experience",
   "0-1 years",
   "1-3 years",
   "3-5 years",
@@ -36,7 +35,6 @@ const EXPERIENCE_LEVELS = [
 ]
 
 const EDUCATION_LEVELS = [
-  "Any Education",
   "High School",
   "Associate's",
   "Bachelor's",
@@ -45,7 +43,6 @@ const EDUCATION_LEVELS = [
 ]
 
 const RATING_OPTIONS = [
-  "Any Rating",
   "4+ Stars",
   "3+ Stars",
   "2+ Stars",
@@ -135,10 +132,10 @@ export default function FilterSidebar({
           <div className="flex items-center justify-between border-b px-5 py-4">
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="h-4 w-4 text-violet-500" />
-              <h2 className="font-semibold">Filters</h2>
+              <h2 className="font-semibold">{"Filters"}</h2>
               {hasActiveFilters && (
                 <Badge variant="info" className="ml-1 text-[10px]">
-                  Active
+                  {"Active"}
                 </Badge>
               )}
             </div>
@@ -166,10 +163,9 @@ export default function FilterSidebar({
 
           <ScrollArea className="flex-1">
             <div className="space-y-5 p-5">
-              {/* ATS Score Range */}
               <div>
                 <Label className="mb-3 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  ATS Score Range
+                  {"ATS Score Range"}
                 </Label>
                 <div className="space-y-3">
                   <Slider
@@ -186,7 +182,7 @@ export default function FilterSidebar({
                     <span className="rounded-md bg-muted px-2 py-0.5 font-mono">
                       {filters.minATSScore}
                     </span>
-                    <span className="text-[10px]">to</span>
+                    <span className="text-[10px]">{"to"}</span>
                     <span className="rounded-md bg-muted px-2 py-0.5 font-mono">
                       {filters.maxATSScore}
                     </span>
@@ -196,10 +192,9 @@ export default function FilterSidebar({
 
               <Separator />
 
-              {/* Experience */}
               <div>
                 <Label className="mb-3 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Experience
+                  {"Experience"}
                 </Label>
                 <Select
                   value={filters.experience || "any"}
@@ -208,11 +203,11 @@ export default function FilterSidebar({
                   }
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Any Experience" />
+                    <SelectValue placeholder={"Any Experience"} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="any">Any Experience</SelectItem>
-                    {EXPERIENCE_LEVELS.filter((l) => l !== "Any Experience").map(
+                    <SelectItem value="any">{"Any Experience"}</SelectItem>
+                    {EXPERIENCE_LEVELS.map(
                       (level) => (
                         <SelectItem key={level} value={level}>
                           {level}
@@ -225,13 +220,12 @@ export default function FilterSidebar({
 
               <Separator />
 
-              {/* Skills */}
               <div>
                 <Label className="mb-3 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Skills
+                  {"Skills"}
                 </Label>
                 <Input
-                  placeholder="Search skills..."
+                  placeholder={"Search skills..."}
                   value={skillSearch}
                   onChange={(e) => setSkillSearch(e.target.value)}
                   className="mb-3"
@@ -267,13 +261,12 @@ export default function FilterSidebar({
 
               <Separator />
 
-              {/* Location */}
               <div>
                 <Label className="mb-3 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Location
+                  {"Location"}
                 </Label>
                 <Input
-                  placeholder="City, State, or Remote"
+                  placeholder={"City, State, or Remote"}
                   value={filters.location}
                   onChange={(e) => updateFilter("location", e.target.value)}
                 />
@@ -281,10 +274,9 @@ export default function FilterSidebar({
 
               <Separator />
 
-              {/* Education */}
               <div>
                 <Label className="mb-3 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Education Level
+                  {"Education Level"}
                 </Label>
                 <Select
                   value={filters.education || "any"}
@@ -293,11 +285,11 @@ export default function FilterSidebar({
                   }
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Any Education" />
+                    <SelectValue placeholder={"Any Education"} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="any">Any Education</SelectItem>
-                    {EDUCATION_LEVELS.filter((l) => l !== "Any Education").map(
+                    <SelectItem value="any">{"Any Education"}</SelectItem>
+                    {EDUCATION_LEVELS.map(
                       (level) => (
                         <SelectItem key={level} value={level}>
                           {level}
@@ -310,10 +302,9 @@ export default function FilterSidebar({
 
               <Separator />
 
-              {/* Rating */}
               <div>
                 <Label className="mb-3 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Rating
+                  {"Rating"}
                 </Label>
                 <Select
                   value={filters.resumeRating || "any"}
@@ -322,11 +313,11 @@ export default function FilterSidebar({
                   }
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Any Rating" />
+                    <SelectValue placeholder={"Any Rating"} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="any">Any Rating</SelectItem>
-                    {RATING_OPTIONS.filter((r) => r !== "Any Rating").map(
+                    <SelectItem value="any">{"Any Rating"}</SelectItem>
+                    {RATING_OPTIONS.map(
                       (option) => (
                         <SelectItem key={option} value={option}>
                           {option}
@@ -347,7 +338,7 @@ export default function FilterSidebar({
                 onClick={clearAll}
               >
                 <RotateCcw className="mr-2 h-3.5 w-3.5" />
-                Clear All Filters
+                {"Clear All Filters"}
               </Button>
             </div>
           )}

@@ -75,14 +75,14 @@ export function EducationForm({ education, onChange }: EducationFormProps) {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Education</h2>
+          <h2 className="text-2xl font-bold tracking-tight">{"Education"}</h2>
           <p className="text-muted-foreground mt-1">
-            Add your educational background, starting with the most recent.
+            {"Add your educational background, starting with the most recent."}
           </p>
         </div>
         <Button onClick={addEducation} size="sm">
           <Plus className="h-4 w-4 mr-1" />
-          Add Education
+          {"Add Education"}
         </Button>
       </div>
 
@@ -96,13 +96,13 @@ export function EducationForm({ education, onChange }: EducationFormProps) {
             <Card className="border-dashed">
               <CardContent className="flex flex-col items-center justify-center py-12 text-center">
                 <GraduationCap className="h-12 w-12 text-muted-foreground/50 mb-4" />
-                <h3 className="text-lg font-medium">No education added yet</h3>
+                <h3 className="text-lg font-medium">{"No education added yet"}</h3>
                 <p className="text-sm text-muted-foreground mt-1 mb-4">
-                  Click the button above to add your educational background.
+                  {"Click the button above to add your educational background."}
                 </p>
                 <Button onClick={addEducation} variant="outline" size="sm">
                   <Plus className="h-4 w-4 mr-1" />
-                  Add Your First Education
+                  {"Add Your First Education"}
                 </Button>
               </CardContent>
             </Card>
@@ -173,9 +173,9 @@ export function EducationForm({ education, onChange }: EducationFormProps) {
                     <div className="px-4 pb-4 space-y-4 border-t">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
                         <div className="space-y-2">
-                          <Label>Institution *</Label>
+                          <Label>{"Institution *"}</Label>
                           <Input
-                            placeholder="University of California, Berkeley"
+                            placeholder={"University of California, Berkeley"}
                             value={edu.institution}
                             onChange={(e) =>
                               updateEducation(index, "institution", e.target.value)
@@ -183,9 +183,9 @@ export function EducationForm({ education, onChange }: EducationFormProps) {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Degree *</Label>
+                          <Label>{"Degree *"}</Label>
                           <Input
-                            placeholder="Bachelor of Science"
+                            placeholder={"Bachelor of Science"}
                             value={edu.degree}
                             onChange={(e) =>
                               updateEducation(index, "degree", e.target.value)
@@ -193,9 +193,9 @@ export function EducationForm({ education, onChange }: EducationFormProps) {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Field of Study *</Label>
+                          <Label>{"Field of Study *"}</Label>
                           <Input
-                            placeholder="Computer Science"
+                            placeholder={"Computer Science"}
                             value={edu.field}
                             onChange={(e) =>
                               updateEducation(index, "field", e.target.value)
@@ -203,9 +203,9 @@ export function EducationForm({ education, onChange }: EducationFormProps) {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>GPA</Label>
+                          <Label>{"GPA"}</Label>
                           <Input
-                            placeholder="3.8/4.0"
+                            placeholder={"3.8/4.0"}
                             value={edu.gpa}
                             onChange={(e) =>
                               updateEducation(index, "gpa", e.target.value)
@@ -213,7 +213,7 @@ export function EducationForm({ education, onChange }: EducationFormProps) {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Start Date</Label>
+                          <Label>{"Start Date"}</Label>
                           <Input
                             type="month"
                             value={edu.startDate}
@@ -223,7 +223,7 @@ export function EducationForm({ education, onChange }: EducationFormProps) {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>End Date</Label>
+                          <Label>{"End Date"}</Label>
                           <Input
                             type="month"
                             value={edu.endDate}
@@ -235,10 +235,10 @@ export function EducationForm({ education, onChange }: EducationFormProps) {
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Highlights</Label>
+                        <Label>{"Highlights"}</Label>
                         <div className="flex gap-2">
                           <Input
-                            placeholder="e.g., Dean's List, Relevant coursework..."
+                            placeholder={"e.g., Dean's List, Relevant coursework..."}
                             value={highlightInputs[index] || ""}
                             onChange={(e) =>
                               setHighlightInputs((prev) => ({

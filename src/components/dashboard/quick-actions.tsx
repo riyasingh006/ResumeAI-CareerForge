@@ -4,10 +4,10 @@ import Link from "next/link"
 import { motion } from "framer-motion"
 import { Upload, Sparkles, FileSignature, Mail } from "lucide-react"
 
-const actions = [
+const actionKeys = [
   {
     title: "Upload Resume",
-    description: "Upload and parse your resume instantly",
+    desc: "Upload and parse your resume instantly",
     icon: Upload,
     href: "/upload",
     gradient: "from-blue-500 to-cyan-400",
@@ -15,7 +15,7 @@ const actions = [
   },
   {
     title: "Analyze Resume",
-    description: "Get AI-powered ATS score & feedback",
+    desc: "Get AI-powered ATS score & feedback",
     icon: Sparkles,
     href: "/analyze",
     gradient: "from-violet-500 to-purple-500",
@@ -23,7 +23,7 @@ const actions = [
   },
   {
     title: "Build Resume",
-    description: "Create a professional resume from scratch",
+    desc: "Create a professional resume from scratch",
     icon: FileSignature,
     href: "/builder",
     gradient: "from-emerald-500 to-teal-400",
@@ -31,7 +31,7 @@ const actions = [
   },
   {
     title: "Cover Letter",
-    description: "Generate a tailored cover letter",
+    desc: "Generate a tailored cover letter",
     icon: Mail,
     href: "/cover-letter",
     gradient: "from-orange-500 to-amber-400",
@@ -40,6 +40,7 @@ const actions = [
 ]
 
 export default function QuickActions() {
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
@@ -47,13 +48,13 @@ export default function QuickActions() {
       transition={{ duration: 0.5, delay: 0.4 }}
       className="rounded-2xl border border-white/20 bg-white/10 p-6 backdrop-blur-md dark:border-white/10 dark:bg-white/5"
     >
-      <h3 className="mb-1 text-lg font-semibold">Quick Actions</h3>
+      <h3 className="mb-1 text-lg font-semibold">{"Quick Actions"}</h3>
       <p className="mb-5 text-sm text-muted-foreground">
-        Jump right into a task
+        {"Jump right into a task"}
       </p>
 
       <div className="grid grid-cols-2 gap-3">
-        {actions.map((action, i) => (
+        {actionKeys.map((action, i) => (
           <motion.div
             key={action.title}
             initial={{ opacity: 0, scale: 0.9 }}
@@ -70,7 +71,7 @@ export default function QuickActions() {
                 <div>
                   <p className="text-sm font-semibold">{action.title}</p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    {action.description}
+                    {action.desc}
                   </p>
                 </div>
               </div>

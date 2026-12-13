@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { motion } from "framer-motion"
 import {
   Eye,
@@ -9,11 +9,11 @@ import {
   Percent,
   Clock,
   ArrowUpRight,
+  ArrowDownRight,
 } from "lucide-react"
+import { toast } from "sonner"
 import {
   ResponsiveContainer,
-  LineChart,
-  Line,
   BarChart,
   Bar,
   PieChart,
@@ -26,57 +26,23 @@ import {
   Area,
   AreaChart,
 } from "recharts"
+import type { AnalyticsResult, AnalyticsRange, Comparison } from "@/lib/analytics/aggregator"
 
-const dateRangeOptions = [
-  { label: "7D", value: 7 },
-  { label: "30D", value: 30 },
-  { label: "90D", value: 90 },
-  { label: "1Y", value: 365 },
+const dateRangeOptions: { label: string; value: AnalyticsRange }[] = [
+  { label: "7D", value: "7d" },
+  { label: "30D", value: "30d" },
+  { label: "90D", value: "90d" },
+  { label: "1Y", value: "1y" },
 ]
 
-const statsRow = [
-  { icon: Eye, label: "Total Views", value: 1284, change: "+12.5%", trend: "up" as const, color: "from-blue-500 to-cyan-400" },
-  { icon: TrendingUp, label: "Score Trend", value: 82, suffix: "%", change: "+5.2%", trend: "up" as const, color: "from-violet-500 to-purple-500" },
-  { icon: Send, label: "Applications", value: 47, change: "+8", trend: "up" as const, color: "from-emerald-500 to-teal-400" },
-  { icon: Percent, label: "Interview Rate", value: 34, suffix: "%", change: "+3.1%", trend: "up" as const, color: "from-orange-500 to-amber-400" },
-]
-
-function generateScoreHistory() {
-  const data = []
-  const now = new Date()
-  for (let i = 29; i >= 0; i--) {
-    const d = new Date(now)
-    d.setDate(d.getDate() - i)
-    data.push({
-      date: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
-      score: Math.floor(55 + Math.random() * 35 + (29 - i) * 0.5),
-    })
-  }
-  return data
+const RANGE_SUBTITLE: Record<AnalyticsRange, string> = {
+  "7d": "ATS score over the last 7 days",
+  "30d": "ATS score over the last 30 days",
+  "90d": "ATS score over the last 90 days",
+  "1y": "ATS score over the last year",
 }
 
-const weeklyApps = [
-  { week: "W1", applications: 8, interviews: 3 },
-  { week: "W2", applications: 12, interviews: 5 },
-  { week: "W3", applications: 6, interviews: 2 },
-  { week: "W4", applications: 15, interviews: 7 },
-  { week: "W5", applications: 10, interviews: 4 },
-  { week: "W6", applications: 18, interviews: 8 },
-  { week: "W7", applications: 14, interviews: 6 },
-  { week: "W8", applications: 20, interviews: 9 },
-]
-
-const sectionBreakdown = [
-  { name: "Experience", value: 35 },
-  { name: "Skills", value: 25 },
-  { name: "Education", value: 15 },
-  { name: "Projects", value: 15 },
-  { name: "Certifications", value: 10 },
-]
-
 const PIE_COLORS = ["#8b5cf6", "#06b6d4", "#10b981", "#f59e0b", "#ef4444"]
-
-const scoreHistory = generateScoreHistory()
 
 const stagger = {
   hidden: { opacity: 0 },
@@ -105,8 +71,121 @@ function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: 
   )
 }
 
+function formatComparison(change: number | null | undefined): string {
+  if (change === null || change === undefined) return ""
+  if (change === 0) return "0%"
+  return `${change > 0 ? "+" : ""}${change}%`
+}
+
+function ComparisonLine({ comparison, emptyText }: { comparison: Comparison | null; emptyText: string }) {
+  if (!comparison) {
+    return <span className="text-xs font-medium text-muted-foreground">{emptyText}</span>
+  }
+  const Icon = comparison.direction === "down" ? ArrowDownRight : ArrowUpRight
+  const colorClass =
+    comparison.direction === "up" ? "text-emerald-500" : comparison.direction === "down" ? "text-red-500" : "text-muted-foreground"
+  return (
+    <>
+      <Icon className={`h-3 w-3 ${colorClass}`} />
+      <span className={`text-xs font-semibold ${colorClass}`}>{formatComparison(comparison.change)}</span>
+      <span className="text-xs text-muted-foreground">{"vs last period"}</span>
+    </>
+  )
+}
+
+function ChartEmptyOverlay({ message }: { message: string }) {
+  return (
+    <div className="absolute inset-0 z-10 flex items-center justify-center">
+      <p className="rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm text-muted-foreground backdrop-blur-md dark:border-white/10 dark:bg-white/5">
+        {message}
+      </p>
+    </div>
+  )
+}
+
 export default function AnalyticsPage() {
-  const [dateRange, setDateRange] = useState(30)
+  const [dateRange, setDateRange] = useState<AnalyticsRange>("30d")
+  const [loaded, setLoaded] = useState<{ range: AnalyticsRange; data: AnalyticsResult | null } | null>(null)
+  const requestIdRef = useRef(0)
+
+  useEffect(() => {
+    const requestId = ++requestIdRef.current
+    let active = true
+    const fetchAnalytics = async () => {
+      try {
+        const res = await fetch(`/api/analytics?range=${dateRange}`, { credentials: "same-origin" })
+        if (!res.ok) {
+          throw new Error(`Request failed with status ${res.status}`)
+        }
+        const result = (await res.json()) as AnalyticsResult
+        if (active && requestIdRef.current === requestId) {
+          setLoaded({ range: dateRange, data: result })
+        }
+      } catch {
+        if (active && requestIdRef.current === requestId) {
+          setLoaded({ range: dateRange, data: null })
+          toast.error("Failed to load analytics. Please try again.")
+        }
+      }
+    }
+    fetchAnalytics()
+    return () => {
+      active = false
+    }
+  }, [dateRange])
+
+  const data = loaded && loaded.range === dateRange ? loaded.data : null
+  const isLoading = loaded === null || loaded.range !== dateRange
+
+  const scoreTrend = data?.summary.scoreTrend ?? null
+  const scoreTrendComparison = data?.comparisons.scoreTrend ?? null
+  const viewsTracked = data?.capabilities.viewTracking ?? false
+  const applicationsTracked = data?.capabilities.applicationTracking ?? false
+
+  const statsRow = [
+    {
+      icon: Eye,
+      label: "Total Views",
+      value: viewsTracked && data?.summary.totalViews !== null && data?.summary.totalViews !== undefined ? data.summary.totalViews : "—",
+      suffix: undefined as string | undefined,
+      comparison: null as Comparison | null,
+      emptyText: viewsTracked ? "No resume views yet" : "No view tracking yet",
+      color: "from-blue-500 to-cyan-400",
+    },
+    {
+      icon: TrendingUp,
+      label: "Score Trend",
+      value: scoreTrend !== null ? scoreTrend : "—",
+      suffix: scoreTrend !== null ? "%" : undefined,
+      comparison: scoreTrendComparison,
+      emptyText: "No analysis data",
+      color: "from-violet-500 to-purple-500",
+    },
+    {
+      icon: Send,
+      label: "Applications",
+      value: applicationsTracked && data?.summary.applications !== null && data?.summary.applications !== undefined ? data.summary.applications : "—",
+      suffix: undefined as string | undefined,
+      comparison: null as Comparison | null,
+      emptyText: applicationsTracked ? "No applications recorded" : "No application tracking yet",
+      color: "from-emerald-500 to-teal-400",
+    },
+    {
+      icon: Percent,
+      label: "Interview Rate",
+      value: applicationsTracked && data?.summary.interviewRate !== null && data?.summary.interviewRate !== undefined ? data.summary.interviewRate : "—",
+      suffix: applicationsTracked && data?.summary.interviewRate !== null && data?.summary.interviewRate !== undefined ? "%" : undefined,
+      comparison: null as Comparison | null,
+      emptyText: applicationsTracked ? "No interviews recorded" : "No application tracking yet",
+      color: "from-orange-500 to-amber-400",
+    },
+  ]
+
+  const sectionBreakdown = data?.sectionsQuality.sections ?? []
+  const scoreHistory = data?.scoreHistory ?? []
+  const weeklyApps = data?.applicationsByWeek ?? []
+  const hasScoreData = scoreHistory.some((point) => point.score !== null)
+  const hasWeeklyApps = weeklyApps.some((week) => week.applications > 0)
 
   return (
     <div className="relative min-h-full">
@@ -125,10 +204,10 @@ export default function AnalyticsPage() {
         >
           <div>
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              Analytics & Insights
+              {"Analytics & Insights"}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Track your resume performance and career progress
+              {"Track your resume performance and career progress"}
             </p>
           </div>
           <div className="flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 p-1 backdrop-blur-md dark:border-white/10 dark:bg-white/5">
@@ -137,7 +216,8 @@ export default function AnalyticsPage() {
               <button
                 key={opt.value}
                 onClick={() => setDateRange(opt.value)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                disabled={isLoading}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
                   dateRange === opt.value
                     ? "bg-violet-500/20 text-violet-400 shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
@@ -149,6 +229,7 @@ export default function AnalyticsPage() {
           </div>
         </motion.div>
 
+        <div className={`transition-opacity duration-300 ${isLoading ? "pointer-events-none opacity-50" : "opacity-100"}`}>
         <motion.div
           variants={stagger}
           initial="hidden"
@@ -171,9 +252,7 @@ export default function AnalyticsPage() {
                     )}
                   </div>
                   <div className="flex items-center gap-1">
-                    <ArrowUpRight className="h-3 w-3 text-emerald-500" />
-                    <span className="text-xs font-semibold text-emerald-500">{stat.change}</span>
-                    <span className="text-xs text-muted-foreground">vs last period</span>
+                    <ComparisonLine comparison={stat.comparison} emptyText={stat.emptyText} />
                   </div>
                 </div>
                 <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br shadow-lg ${stat.color}`}>
@@ -194,10 +273,11 @@ export default function AnalyticsPage() {
           <motion.div variants={fadeUp} className="lg:col-span-2">
             <div className="overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-6 backdrop-blur-md dark:border-white/10 dark:bg-white/5">
               <div className="mb-4">
-                <h3 className="text-lg font-semibold">Score History</h3>
-                <p className="text-sm text-muted-foreground">Daily ATS score over the past 30 days</p>
+                <h3 className="text-lg font-semibold">{"Score History"}</h3>
+                <p className="text-sm text-muted-foreground">{RANGE_SUBTITLE[dateRange]}</p>
               </div>
-              <div className="h-[320px] w-full">
+              <div className="relative h-[320px] w-full">
+                {!isLoading && !hasScoreData && <ChartEmptyOverlay message="No analysis data for this period" />}
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={scoreHistory} margin={{ top: 10, right: 20, left: 0, bottom: 5 }}>
                     <defs>
@@ -208,9 +288,9 @@ export default function AnalyticsPage() {
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
                     <XAxis dataKey="date" tick={{ fill: "#71717a", fontSize: 11 }} axisLine={{ stroke: "rgba(255,255,255,0.06)" }} tickLine={false} />
-                    <YAxis domain={[40, 100]} tick={{ fill: "#71717a", fontSize: 11 }} axisLine={false} tickLine={false} width={35} />
+                    <YAxis domain={[0, 100]} tick={{ fill: "#71717a", fontSize: 11 }} axisLine={false} tickLine={false} width={35} />
                     <Tooltip content={<ChartTooltip />} />
-                    <Area type="monotone" dataKey="score" name="Score" stroke="#8b5cf6" strokeWidth={2.5} fill="url(#scoreGrad)" dot={{ r: 3, fill: "#8b5cf6", stroke: "#000", strokeWidth: 2 }} activeDot={{ r: 6, fill: "#8b5cf6", stroke: "#fff", strokeWidth: 2 }} animationDuration={1200} />
+                    <Area connectNulls={false} type="monotone" dataKey="score" name={"Score"} stroke="#8b5cf6" strokeWidth={2.5} fill="url(#scoreGrad)" dot={{ r: 3, fill: "#8b5cf6", stroke: "#000", strokeWidth: 2 }} activeDot={{ r: 6, fill: "#8b5cf6", stroke: "#fff", strokeWidth: 2 }} animationDuration={1200} />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -220,10 +300,11 @@ export default function AnalyticsPage() {
           <motion.div variants={fadeUp}>
             <div className="overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-6 backdrop-blur-md dark:border-white/10 dark:bg-white/5">
               <div className="mb-4">
-                <h3 className="text-lg font-semibold">Sections Quality</h3>
-                <p className="text-sm text-muted-foreground">Resume content breakdown</p>
+                <h3 className="text-lg font-semibold">{"Sections Quality"}</h3>
+                <p className="text-sm text-muted-foreground">{"Resume content breakdown"}</p>
               </div>
-              <div className="h-[320px] w-full">
+              <div className="relative h-[320px] w-full">
+                {!isLoading && sectionBreakdown.length === 0 && <ChartEmptyOverlay message="No analysis data for this period" />}
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
@@ -248,7 +329,7 @@ export default function AnalyticsPage() {
                           <div className="rounded-lg border border-white/20 bg-black/80 px-3 py-2 text-xs shadow-xl backdrop-blur-md">
                             <p className="font-medium text-white">{d.name}</p>
                             <p className="text-violet-400">
-                              Value: <span className="font-semibold">{d.value}%</span>
+                              {"Value:"} <span className="font-semibold">{d.value}%</span>
                             </p>
                           </div>
                         )
@@ -271,24 +352,34 @@ export default function AnalyticsPage() {
           <motion.div variants={fadeUp} className="lg:col-span-3">
             <div className="overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-6 backdrop-blur-md dark:border-white/10 dark:bg-white/5">
               <div className="mb-4">
-                <h3 className="text-lg font-semibold">Applications Per Week</h3>
-                <p className="text-sm text-muted-foreground">Weekly applications and interviews</p>
+                <h3 className="text-lg font-semibold">{"Applications Per Week"}</h3>
+                <p className="text-sm text-muted-foreground">{"Weekly applications and interviews"}</p>
               </div>
-              <div className="h-[300px] w-full">
+              <div className="relative h-[300px] w-full">
+                {!isLoading && (!applicationsTracked || !hasWeeklyApps) && (
+                  <ChartEmptyOverlay
+                    message={
+                      applicationsTracked
+                        ? "No applications recorded for this period"
+                        : "Application tracking is not available yet"
+                    }
+                  />
+                )}
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={weeklyApps} margin={{ top: 10, right: 20, left: 0, bottom: 5 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
-                    <XAxis dataKey="week" tick={{ fill: "#71717a", fontSize: 11 }} axisLine={{ stroke: "rgba(255,255,255,0.06)" }} tickLine={false} />
-                    <YAxis tick={{ fill: "#71717a", fontSize: 11 }} axisLine={false} tickLine={false} width={30} />
+                    <XAxis dataKey="period" tick={{ fill: "#71717a", fontSize: 11 }} axisLine={{ stroke: "rgba(255,255,255,0.06)" }} tickLine={false} />
+                    <YAxis tick={{ fill: "#71717a", fontSize: 11 }} axisLine={false} tickLine={false} width={30} allowDecimals={false} />
                     <Tooltip content={<ChartTooltip />} />
-                    <Bar dataKey="applications" name="Applications" radius={[6, 6, 0, 0]} fill="#8b5cf6" fillOpacity={0.8} animationDuration={1000} />
-                    <Bar dataKey="interviews" name="Interviews" radius={[6, 6, 0, 0]} fill="#10b981" fillOpacity={0.8} animationDuration={1000} />
+                    <Bar dataKey="applications" name={"Applications"} radius={[6, 6, 0, 0]} fill="#8b5cf6" fillOpacity={0.8} animationDuration={1000} />
+                    <Bar dataKey="interviews" name={"Interviews"} radius={[6, 6, 0, 0]} fill="#10b981" fillOpacity={0.8} animationDuration={1000} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             </div>
           </motion.div>
         </motion.div>
+        </div>
       </div>
     </div>
   )

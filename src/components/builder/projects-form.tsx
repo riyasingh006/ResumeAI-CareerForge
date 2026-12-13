@@ -97,14 +97,14 @@ export function ProjectsForm({ projects, onChange }: ProjectsFormProps) {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Projects</h2>
+          <h2 className="text-2xl font-bold tracking-tight">{"Projects"}</h2>
           <p className="text-muted-foreground mt-1">
-            Showcase your best projects and side work.
+            {"Showcase your best projects and side work."}
           </p>
         </div>
         <Button onClick={addProject} size="sm">
           <Plus className="h-4 w-4 mr-1" />
-          Add Project
+          {"Add Project"}
         </Button>
       </div>
 
@@ -118,13 +118,13 @@ export function ProjectsForm({ projects, onChange }: ProjectsFormProps) {
             <Card className="border-dashed">
               <CardContent className="flex flex-col items-center justify-center py-12 text-center">
                 <FolderKanban className="h-12 w-12 text-muted-foreground/50 mb-4" />
-                <h3 className="text-lg font-medium">No projects added yet</h3>
+                <h3 className="text-lg font-medium">{"No projects added yet"}</h3>
                 <p className="text-sm text-muted-foreground mt-1 mb-4">
-                  Projects demonstrate your practical skills and creativity.
+                  {"Projects demonstrate your practical skills and creativity."}
                 </p>
                 <Button onClick={addProject} variant="outline" size="sm">
                   <Plus className="h-4 w-4 mr-1" />
-                  Add Your First Project
+                  {"Add Your First Project"}
                 </Button>
               </CardContent>
             </Card>
@@ -196,9 +196,9 @@ export function ProjectsForm({ projects, onChange }: ProjectsFormProps) {
                     <div className="px-4 pb-4 space-y-4 border-t">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
                         <div className="space-y-2">
-                          <Label>Project Name *</Label>
+                          <Label>{"Project Name *"}</Label>
                           <Input
-                            placeholder="E-Commerce Platform"
+                            placeholder={"E-Commerce Platform"}
                             value={project.name}
                             onChange={(e) =>
                               updateProject(index, "name", e.target.value)
@@ -206,9 +206,9 @@ export function ProjectsForm({ projects, onChange }: ProjectsFormProps) {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Project URL</Label>
+                          <Label>{"Project URL"}</Label>
                           <Input
-                            placeholder="https://myproject.com"
+                            placeholder={"https://myproject.com"}
                             value={project.url || ""}
                             onChange={(e) =>
                               updateProject(index, "url", e.target.value)
@@ -216,9 +216,9 @@ export function ProjectsForm({ projects, onChange }: ProjectsFormProps) {
                           />
                         </div>
                         <div className="space-y-2 md:col-span-2">
-                          <Label>GitHub Repository</Label>
+                          <Label>{"GitHub Repository"}</Label>
                           <Input
-                            placeholder="https://github.com/user/project"
+                            placeholder={"https://github.com/user/project"}
                             value={project.github || ""}
                             onChange={(e) =>
                               updateProject(index, "github", e.target.value)
@@ -228,9 +228,9 @@ export function ProjectsForm({ projects, onChange }: ProjectsFormProps) {
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Description *</Label>
+                        <Label>{"Description *"}</Label>
                         <Textarea
-                          placeholder="Describe what the project does and your role..."
+                          placeholder={"Describe what the project does and your role..."}
                           rows={3}
                           value={project.description}
                           onChange={(e) =>
@@ -240,10 +240,10 @@ export function ProjectsForm({ projects, onChange }: ProjectsFormProps) {
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Technologies</Label>
+                        <Label>{"Technologies"}</Label>
                         <div className="flex gap-2">
                           <Input
-                            placeholder="React, TypeScript, Node.js (comma separated)"
+                            placeholder={"React, TypeScript, Node.js (comma separated)"}
                             value={techInput[index] || ""}
                             onChange={(e) =>
                               setTechInput((prev) => ({
@@ -287,10 +287,10 @@ export function ProjectsForm({ projects, onChange }: ProjectsFormProps) {
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Highlights</Label>
+                        <Label>{"Highlights"}</Label>
                         <div className="flex gap-2">
                           <Input
-                            placeholder="e.g., Handled 10K concurrent users..."
+                            placeholder={"e.g., Handled 10K concurrent users..."}
                             value={highlightInputs[index] || ""}
                             onChange={(e) =>
                               setHighlightInputs((prev) => ({

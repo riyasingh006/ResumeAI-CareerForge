@@ -101,8 +101,9 @@ const cardVariants = {
 } as const
 
 export default function Testimonials() {
+
   return (
-    <section className="relative overflow-hidden py-24 sm:py-32">
+    <section id="testimonials" className="relative overflow-hidden py-24 sm:py-32">
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-gray-50/50 via-white to-gray-50/50 dark:from-gray-950 dark:via-gray-900/50 dark:to-gray-950" />
 
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
@@ -111,21 +112,20 @@ export default function Testimonials() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="mx-auto max-w-2xl text-center"
+          className="mx-auto max-w-[1200px] text-center"
         >
           <span className="inline-block rounded-full border border-violet-200/80 bg-violet-50 px-4 py-1.5 text-sm font-medium text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300">
             Testimonials
           </span>
-          <h2 className="mt-5 text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl lg:text-5xl">
+          <h2 className="mt-5 text-center text-[56px] font-bold leading-[1.1] tracking-tight text-gray-900 dark:text-white">
             Loved by{" "}
-            <span className="bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent dark:from-violet-400 dark:to-indigo-400">
+            <span className="bg-gradient-to-r from-violet-600 via-purple-600 to-blue-600 bg-clip-text text-transparent dark:from-violet-400 dark:via-purple-400 dark:to-blue-400">
               thousands
             </span>{" "}
             of job seekers
           </h2>
-          <p className="mt-5 text-lg leading-relaxed text-gray-600 dark:text-gray-400">
-            Join thousands of professionals who transformed their careers with
-            ResumeAI.
+          <p className="mx-auto mt-[18px] max-w-[900px] text-center text-[20px] font-normal leading-[1.6] text-gray-500 dark:text-gray-400">
+            Join thousands of professionals who transformed their careers with ResumeAI.
           </p>
         </motion.div>
 

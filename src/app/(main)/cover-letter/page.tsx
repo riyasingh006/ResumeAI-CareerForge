@@ -79,7 +79,7 @@ Best regards,
 }
 
 export default function CoverLetterPage() {
-  const { currentResume } = useAppStore()
+  const { currentResume, recordActivity } = useAppStore()
   const [isGenerating, setIsGenerating] = useState(false)
   const [generatedContent, setGeneratedContent] = useState("")
   const [showResult, setShowResult] = useState(false)
@@ -101,8 +101,9 @@ export default function CoverLetterPage() {
       setGeneratedContent(SAMPLE_LETTERS[data.type])
       setShowResult(true)
       setIsGenerating(false)
+      recordActivity("cover_letter")
     },
-    []
+    [recordActivity]
   )
 
   const handleBack = useCallback(() => {
@@ -121,7 +122,7 @@ export default function CoverLetterPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
             <FileText className="h-6 w-6 text-primary" />
-            Cover Letter Generator
+            {"Cover Letter Generator"}
           </h1>
           <p className="text-muted-foreground mt-1">
             {showResult

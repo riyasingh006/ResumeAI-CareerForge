@@ -17,81 +17,12 @@ interface Recommendation {
   id: string
   icon: typeof Zap
   title: string
+  titleParams?: Record<string, string | number>
   description: string
+  descParams?: Record<string, string | number>
   priority: "high" | "medium" | "low"
-  actionLabel: string
+  action: string
   gradient: string
-}
-
-const defaultRecommendations: Recommendation[] = [
-  {
-    id: "1",
-    icon: Target,
-    title: "Add missing keywords",
-    description:
-      "Your resume lacks 4 high-impact keywords found in job descriptions for your target role. Adding them could improve your ATS score by 15-20%.",
-    priority: "high",
-    actionLabel: "View Keywords",
-    gradient: "from-red-500/20 to-orange-500/20",
-  },
-  {
-    id: "2",
-    icon: TrendingUp,
-    title: "Strengthen action verbs",
-    description:
-      "Replace generic phrases like \"responsible for\" with strong action verbs such as \"architected\", \"optimized\", or \"spearheaded\".",
-    priority: "high",
-    actionLabel: "See Suggestions",
-    gradient: "from-violet-500/20 to-purple-500/20",
-  },
-  {
-    id: "3",
-    icon: Briefcase,
-    title: "Quantify achievements",
-    description:
-      "Only 2 of your 7 work experiences include metrics. Adding numbers like \"reduced load time by 40%\" makes impact tangible.",
-    priority: "medium",
-    actionLabel: "Fix Now",
-    gradient: "from-blue-500/20 to-cyan-500/20",
-  },
-  {
-    id: "4",
-    icon: BookOpen,
-    title: "Add relevant certifications",
-    description:
-      "Candidates with AWS/GCP certifications get 28% more interviews. Consider adding cloud certifications to your profile.",
-    priority: "medium",
-    actionLabel: "Explore",
-    gradient: "from-emerald-500/20 to-teal-500/20",
-  },
-  {
-    id: "5",
-    icon: Zap,
-    title: "Optimize resume length",
-    description:
-      "Your resume is 3 pages. For 5 years of experience, aim for 1-2 pages by removing outdated roles and condensing older experience.",
-    priority: "low",
-    actionLabel: "Optimize",
-    gradient: "from-amber-500/20 to-yellow-500/20",
-  },
-]
-
-const priorityConfig = {
-  high: {
-    label: "High",
-    variant: "destructive" as const,
-    dot: "bg-red-500",
-  },
-  medium: {
-    label: "Medium",
-    variant: "warning" as const,
-    dot: "bg-yellow-500",
-  },
-  low: {
-    label: "Low",
-    variant: "secondary" as const,
-    dot: "bg-blue-500",
-  },
 }
 
 interface AIRecommendationsProps {
@@ -101,6 +32,73 @@ interface AIRecommendationsProps {
 export default function AIRecommendations({
   recommendations,
 }: AIRecommendationsProps) {
+
+  const defaultRecommendations: Recommendation[] = [
+    {
+      id: "1",
+      icon: Target,
+      title: "Add missing keywords",
+      description: "Your resume lacks 4 high-impact keywords found in job descriptions for your target role. Adding them could improve your ATS score by 15-20%.",
+      priority: "high",
+      action: "View Keywords",
+      gradient: "from-red-500/20 to-orange-500/20",
+    },
+    {
+      id: "2",
+      icon: TrendingUp,
+      title: "Strengthen action verbs",
+      description: "Replace generic phrases like \"responsible for\" with strong action verbs such as \"architected\", \"optimized\", or \"spearheaded\".",
+      priority: "high",
+      action: "See Suggestions",
+      gradient: "from-violet-500/20 to-purple-500/20",
+    },
+    {
+      id: "3",
+      icon: Briefcase,
+      title: "Quantify achievements",
+      description: "Only 2 of your 7 work experiences include metrics. Adding numbers like \"reduced load time by 40%\" makes impact tangible.",
+      priority: "medium",
+      action: "Fix Now",
+      gradient: "from-blue-500/20 to-cyan-500/20",
+    },
+    {
+      id: "4",
+      icon: BookOpen,
+      title: "Add relevant certifications",
+      description: "Candidates with AWS/GCP certifications get 28% more interviews. Consider adding cloud certifications to your profile.",
+      priority: "medium",
+      action: "Explore",
+      gradient: "from-emerald-500/20 to-teal-500/20",
+    },
+    {
+      id: "5",
+      icon: Zap,
+      title: "Optimize resume length",
+      description: "Your resume is 3 pages. For 5 years of experience, aim for 1-2 pages by removing outdated roles.",
+      priority: "low",
+      action: "Optimize",
+      gradient: "from-amber-500/20 to-yellow-500/20",
+    },
+  ]
+
+  const priorityConfig = {
+    high: {
+      label: "High",
+      variant: "destructive" as const,
+      dot: "bg-red-500",
+    },
+    medium: {
+      label: "Medium",
+      variant: "warning" as const,
+      dot: "bg-yellow-500",
+    },
+    low: {
+      label: "Low",
+      variant: "secondary" as const,
+      dot: "bg-blue-500",
+    },
+  }
+
   const items = recommendations ?? defaultRecommendations
 
   return (
@@ -112,9 +110,9 @@ export default function AIRecommendations({
     >
       <div className="mb-5 flex items-center justify-between">
         <div>
-          <h3 className="text-lg font-semibold">AI Recommendations</h3>
+          <h3 className="text-lg font-semibold">{"AI Recommendations"}</h3>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            Personalized tips to boost your score
+            {"Personalized tips to boost your score"}
           </p>
         </div>
         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 shadow-lg shadow-violet-500/25">
@@ -168,7 +166,7 @@ export default function AIRecommendations({
                   size="sm"
                   className="shrink-0 text-xs h-8 opacity-0 group-hover:opacity-100 transition-opacity"
                 >
-                  {rec.actionLabel}
+                  {rec.action}
                   <ArrowRight className="ml-1 h-3 w-3" />
                 </Button>
               </div>

@@ -1,524 +1,789 @@
 "use client"
 
-import { useState, useCallback } from "react"
-import { motion } from "framer-motion"
+import { useState, useCallback, useMemo, useEffect, useRef } from "react"
+import { motion, AnimatePresence } from "framer-motion"
+import { toast } from "sonner"
 import {
-  MessageSquare,
-  Code,
-  User,
-  Brain,
-  FileText,
-  Mic,
-  Sparkles,
-  Loader2,
-  BookmarkCheck,
-  AlertTriangle,
-  Target,
-  BarChart3,
+  MessageSquare, Sparkles, Loader2, Search, Download, FileText,
+  BookmarkCheck, Filter, X, ChevronLeft, ChevronRight,
+  Printer, Copy, ArrowLeft, LayoutGrid, List,
 } from "lucide-react"
 import { useAppStore } from "@/store"
 import { cn, generateId } from "@/lib/utils"
-import type { InterviewQuestion } from "@/types"
+import type { InterviewQuestion, QuestionAttempt } from "@/types/interview"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
-import { ScrollArea } from "@/components/ui/scroll-area"
+import { Input } from "@/components/ui/input"
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select"
-import { QuestionCard } from "@/components/interview/question-card"
-import { MockInterview } from "@/components/interview/mock-interview"
+import { InterviewForm, type InterviewFormValues } from "@/components/interview/interview-form"
+import { EnhancedQuestionCard } from "@/components/interview/enhanced-question-card"
+import { PerformancePanel } from "@/components/interview/performance-panel"
+import { ResumeUploadSection } from "@/components/interview/resume-upload-section"
 import { InterviewScore } from "@/components/interview/interview-score"
+import { MockInterview } from "@/components/interview/mock-interview"
+import {
+  buildResumeContext, generateInterviewQuestions, evaluateAnswers, InterviewApiError,
+  type AnswerEvaluationResult,
+} from "@/lib/interview/client-api"
+import {
+  exportToJSON, downloadPDF, downloadDOCX, copyToClipboard,
+  printQuestions,
+} from "@/lib/interview-export"
+import { DIFFICULTY_LEVELS } from "@/lib/interview-data"
 
-type Category = "technical" | "hr" | "behavioral" | "coding" | "resume-based" | "mock-interview"
+const PAGE_SIZE = 20
+const MOCK_EVAL_CHUNK_SIZE = 8
+const MAX_QUESTION_COUNT = 200
 
-const categories: { value: Category; label: string; icon: React.ReactNode }[] = [
-  { value: "technical", label: "Technical", icon: <Code className="h-4 w-4" /> },
-  { value: "hr", label: "HR", icon: <User className="h-4 w-4" /> },
-  { value: "behavioral", label: "Behavioral", icon: <Brain className="h-4 w-4" /> },
-  { value: "coding", label: "Coding", icon: <Code className="h-4 w-4" /> },
-  { value: "resume-based", label: "Resume-based", icon: <FileText className="h-4 w-4" /> },
-  { value: "mock-interview", label: "Mock Interview", icon: <Mic className="h-4 w-4" /> },
-]
+const ATTEMPTS_KEY = "resumeai-interview-attempts"
+const BOOKMARKS_KEY = "resumeai-interview-bookmarks"
+const CONFIG_KEY = "resumeai-interview-config"
 
-const mockQuestions: InterviewQuestion[] = [
-  {
-    id: "q1",
-    category: "technical",
-    question: "Explain the difference between REST and GraphQL. When would you choose one over the other?",
-    answer: "REST is an architectural style using HTTP methods (GET, POST, PUT, DELETE) with fixed endpoints returning standardized responses. GraphQL is a query language allowing clients to request exactly the data they need via a single endpoint. Choose REST for simple CRUD APIs with well-defined resources, and GraphQL when you need flexible data fetching, have complex nested data, or want to reduce over-fetching/under-fetching.",
-    difficulty: "medium",
-    tips: [
-      "Mention real-world use cases for each approach",
-      "Discuss performance implications like N+1 problems in GraphQL",
-      "Talk about caching strategies differences",
-    ],
-  },
-  {
-    id: "q2",
-    category: "behavioral",
-    question: "Tell me about a time you had to deal with a conflict in your team. How did you handle it?",
-    answer: "Use the STAR method: Situation, Task, Action, Result. Describe a specific conflict, explain your role, detail the steps you took to resolve it, and share the positive outcome. Focus on communication, empathy, and finding common ground.",
-    difficulty: "medium",
-    tips: [
-      "Be specific about your actions, not just the team's",
-      "Show emotional intelligence and active listening",
-      "Highlight what you learned from the experience",
-    ],
-  },
-  {
-    id: "q3",
-    category: "coding",
-    question: "Given an array of integers, find two numbers that add up to a specific target. How would you solve this efficiently?",
-    answer: "Use a hash map to store seen numbers and their indices. For each number, check if (target - current) exists in the map. This gives O(n) time and O(n) space complexity. The brute force approach would be O(n²) with nested loops.",
-    difficulty: "easy",
-    tips: [
-      "Mention both brute force and optimized solutions",
-      "Discuss time and space complexity tradeoffs",
-      "Consider edge cases: negative numbers, duplicates, no solution",
-    ],
-  },
-  {
-    id: "q4",
-    category: "hr",
-    question: "Where do you see yourself in 5 years? How does this role fit into your career plan?",
-    answer: "Focus on growth within the company, learning new technologies, taking on leadership responsibilities, and contributing to impactful projects. Show alignment between your goals and the company's trajectory.",
-    difficulty: "easy",
-    tips: [
-      "Be realistic and genuine",
-      "Show ambition but also loyalty to the company",
-      "Mention specific skills you want to develop",
-    ],
-  },
-  {
-    id: "q5",
-    category: "technical",
-    question: "What is the CAP theorem and why is it important in distributed systems?",
-    answer: "CAP theorem states that a distributed system can provide at most two of three guarantees: Consistency (all nodes see the same data), Availability (every request gets a response), and Partition Tolerance (system works despite network failures). Since network partitions are inevitable, you must choose between consistency and availability during a partition.",
-    difficulty: "hard",
-    tips: [
-      "Give real-world examples: CP (MongoDB), AP (Cassandra), CA (traditional RDBMS)",
-      "Discuss how modern systems handle tradeoffs",
-      "Mention PACELC as an extension of CAP",
-    ],
-  },
-  {
-    id: "q6",
-    category: "behavioral",
-    question: "Describe a situation where you had to learn a new technology quickly to meet a project deadline.",
-    answer: "Explain the urgency, how you prioritized learning, resources you used (docs, tutorials, mentorship), and how you applied the knowledge effectively. Emphasize your adaptability and learning strategies.",
-    difficulty: "medium",
-    tips: [
-      "Highlight your learning methodology",
-      "Show how you balanced learning with delivery",
-      "Mention the outcome and what you retained long-term",
-    ],
-  },
-  {
-    id: "q7",
-    category: "coding",
-    question: "Implement a LRU Cache with O(1) time complexity for both get and put operations.",
-    answer: "Use a combination of a doubly linked list and a hash map. The hash map provides O(1) lookup, and the doubly linked list allows O(1) insertion and deletion. On get, move the accessed node to the front. On put, add to front and evict from the back if at capacity.",
-    difficulty: "hard",
-    tips: [
-      "Start with explaining the data structure choices",
-      "Discuss why each operation is O(1)",
-      "Consider thread safety in production implementations",
-    ],
-  },
-  {
-    id: "q8",
-    category: "resume-based",
-    question: "I see you mentioned project X on your resume. Can you walk me through the technical challenges you faced?",
-    answer: "Focus on a specific technical challenge: what the problem was, why it was difficult, your approach to solving it, the technologies you used, and the outcome. Quantify results where possible.",
-    difficulty: "medium",
-    tips: [
-      "Be prepared for deep follow-up questions",
-      "Honest about what you personally contributed vs the team",
-      "Connect the challenge to skills relevant to this role",
-    ],
-  },
-  {
-    id: "q9",
-    category: "technical",
-    question: "How would you design a real-time chat application? Walk me through the architecture.",
-    answer: "Discuss WebSocket connections for real-time messaging, message queues (Redis/Kafka) for reliability, database choices (MongoDB for messages, Redis for sessions), load balancing, horizontal scaling, and features like typing indicators, read receipts, and message persistence.",
-    difficulty: "hard",
-    tips: [
-      "Start with high-level architecture and drill down",
-      "Discuss scalability and fault tolerance",
-      "Mention security considerations: encryption, authentication",
-    ],
-  },
-  {
-    id: "q10",
-    category: "hr",
-    question: "Why should we hire you over other candidates?",
-    answer: "Focus on your unique combination of skills, experience, and cultural fit. Highlight specific achievements that demonstrate your value. Show enthusiasm for the role and company. Connect your strengths directly to the job requirements.",
-    difficulty: "easy",
-    tips: [
-      "Research the company and role thoroughly",
-      "Quantify your achievements where possible",
-      "Show genuine enthusiasm, not just confidence",
-    ],
-  },
-  {
-    id: "q11",
-    category: "behavioral",
-    question: "Tell me about a time you failed. What did you learn from it?",
-    answer: "Choose a genuine failure that led to growth. Be honest about your mistakes, take responsibility, and focus heavily on what you learned and how you changed your approach afterward. Show self-awareness and growth mindset.",
-    difficulty: "medium",
-    tips: [
-      "Don't choose a disguised success story",
-      "Focus 70% on learning and growth, 30% on the failure",
-      "Show how the lesson has been applied since",
-    ],
-  },
-  {
-    id: "q12",
-    category: "coding",
-    question: "Explain the difference between process and thread. When would you use each?",
-    answer: "Processes are independent execution units with their own memory space, while threads share the same memory space within a process. Use processes for isolation (e.g., running different applications) and threads for concurrency within an application (e.g., handling multiple requests).",
-    difficulty: "easy",
-    tips: [
-      "Discuss context switching costs",
-      "Mention shared vs private resources",
-      "Give practical examples from your experience",
-    ],
-  },
-  {
-    id: "q13",
-    category: "technical",
-    question: "What are microservices and when would you choose them over a monolith?",
-    answer: "Microservices decompose an application into small, independently deployable services. Choose them for large teams, complex domains, different scaling needs per component, or technology diversity. Monoliths are better for small teams, simple domains, and when development speed is prioritized.",
-    difficulty: "medium",
-    tips: [
-      "Discuss tradeoffs: complexity vs flexibility",
-      "Mention challenges: distributed transactions, service discovery",
-      "Reference real-world migration stories",
-    ],
-  },
-  {
-    id: "q14",
-    category: "resume-based",
-    question: "Your resume mentions experience with cloud technologies. Can you describe your most complex cloud deployment?",
-    answer: "Describe the architecture, why cloud was chosen, services used (compute, storage, networking), security measures, cost optimization strategies, and the outcome. Mention any challenges and how you overcame them.",
-    difficulty: "medium",
-    tips: [
-      "Be specific about cloud provider and services",
-      "Mention CI/CD pipelines and infrastructure as code",
-      "Discuss monitoring, logging, and incident response",
-    ],
-  },
-  {
-    id: "q15",
-    category: "hr",
-    question: "What is your preferred work style and how do you handle tight deadlines?",
-    answer: "Describe your organizational methods, communication preferences, prioritization strategies, and how you maintain quality under pressure. Show that you are proactive, communicative, and reliable.",
-    difficulty: "easy",
-    tips: [
-      "Be honest about your working style",
-      "Give specific examples of meeting deadlines",
-      "Show flexibility and willingness to adapt",
-    ],
-  },
-]
+const CATEGORY_LABELS: Record<string, string> = {
+  technical: "Technical Knowledge",
+  coding: "Problem Solving",
+  hr: "HR & Communication",
+  behavioral: "Behavioral",
+  "resume-based": "Resume Depth",
+  "mock-interview": "Mock Interview",
+}
+
+function bandFeedback(score: number): string {
+  if (score >= 85) return "Strong performance — interview ready"
+  if (score >= 70) return "Good — polish structure and specifics"
+  if (score >= 50) return "Developing — review model answers"
+  return "Needs work — focus here first"
+}
 
 export default function InterviewPage() {
-  const { currentResume, atsScore } = useAppStore()
-  const [selectedCategory, setSelectedCategory] = useState<Category>("technical")
-  const [questionCount, setQuestionCount] = useState<string>("5")
-  const [difficulty, setDifficulty] = useState<string>("mixed")
+  const { currentResume, resumes, recordActivity } = useAppStore()
   const [isGenerating, setIsGenerating] = useState(false)
+  const [requestedCount, setRequestedCount] = useState(0)
   const [questions, setQuestions] = useState<InterviewQuestion[]>([])
   const [bookmarks, setBookmarks] = useState<Set<string>>(new Set())
+  const [completed, setCompleted] = useState<Set<string>>(new Set())
   const [showScore, setShowScore] = useState(false)
-  const [mockInterviewMode, setMockInterviewMode] = useState(false)
+  const [mockMode, setMockMode] = useState(false)
+  const [config, setConfig] = useState<InterviewFormValues | null>(null)
+  const [initialFormValues, setInitialFormValues] = useState<Partial<InterviewFormValues> | undefined>(undefined)
+  const [attempts, setAttempts] = useState<QuestionAttempt[]>([])
+  const [evaluations, setEvaluations] = useState<Record<string, AnswerEvaluationResult>>({})
+  const [evaluatingId, setEvaluatingId] = useState<string | null>(null)
+  const [isEvaluatingMock, setIsEvaluatingMock] = useState(false)
+  const [mockEvalProgress, setMockEvalProgress] = useState<{ done: number; total: number } | null>(null)
+  const [searchQuery, setSearchQuery] = useState("")
+  const [filterDifficulty, setFilterDifficulty] = useState("all")
+  const [filterImportance, setFilterImportance] = useState("all")
+  const [currentPage, setCurrentPage] = useState(1)
+  const [viewMode, setViewMode] = useState<"list" | "grid">("list")
+  const sessionIdRef = useRef<string>("")
 
-  const generateQuestions = useCallback(() => {
-    setIsGenerating(true)
-    setTimeout(() => {
-      let filtered = [...mockQuestions]
-      if (selectedCategory !== "mock-interview") {
-        filtered = filtered.filter((q) => q.category === selectedCategory)
+  // Hydrate persisted state (deferred so it never blocks paint)
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const rawAttempts = localStorage.getItem(ATTEMPTS_KEY)
+        if (rawAttempts) {
+          const parsed = JSON.parse(rawAttempts)
+          if (Array.isArray(parsed)) setAttempts(parsed)
+        }
+        const rawBookmarks = localStorage.getItem(BOOKMARKS_KEY)
+        if (rawBookmarks) {
+          const parsed = JSON.parse(rawBookmarks)
+          if (Array.isArray(parsed)) setBookmarks(new Set(parsed))
+        }
+        const rawConfig = localStorage.getItem(CONFIG_KEY)
+        if (rawConfig) {
+          const parsed = JSON.parse(rawConfig)
+          if (parsed && typeof parsed === "object") setInitialFormValues(parsed)
+        }
+      } catch {
+        // ignore corrupted persistence
       }
-      if (difficulty !== "mixed") {
-        filtered = filtered.filter((q) => q.difficulty === difficulty)
-      }
-      if (filtered.length === 0) {
-        filtered = mockQuestions.filter(
-          (q) => selectedCategory === "mock-interview" || q.category === selectedCategory
-        )
-      }
-      const count = parseInt(questionCount)
-      filtered = filtered.slice(0, count)
-      setQuestions(filtered)
-      setIsGenerating(false)
-      setShowScore(false)
-      setMockInterviewMode(selectedCategory === "mock-interview")
-    }, 1500)
-  }, [selectedCategory, questionCount, difficulty])
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [])
 
-  const toggleBookmark = (id: string) => {
-    setBookmarks((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
+  useEffect(() => {
+    try { localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(attempts)) } catch { /* quota */ }
+  }, [attempts])
+
+  useEffect(() => {
+    try { localStorage.setItem(BOOKMARKS_KEY, JSON.stringify([...bookmarks])) } catch { /* quota */ }
+  }, [bookmarks])
+
+  const upsertAttempt = useCallback((attempt: QuestionAttempt) => {
+    setAttempts(prev => {
+      const next = prev.filter(a => a.questionId !== attempt.questionId)
+      next.push(attempt)
       return next
     })
-  }
+  }, [])
 
-  const handleMockComplete = (answers: { questionId: string; answer: string; timeSpent: number }[]) => {
+  const handleGenerate = useCallback(async (values: InterviewFormValues) => {
+    setIsGenerating(true)
+    setConfig(values)
+    setMockMode(false)
+    setShowScore(false)
+    setCurrentPage(1)
+    setSearchQuery("")
+    setFilterDifficulty("all")
+    setFilterImportance("all")
+
+    const count = values.questionCount === "custom"
+      ? Math.min(MAX_QUESTION_COUNT, Math.max(1, parseInt(values.customCount) || 10))
+      : Math.min(MAX_QUESTION_COUNT, parseInt(values.questionCount) || 10)
+    setRequestedCount(count)
+
+    try {
+      const selectedResume = values.category === "resume-based" || values.category === "mock-interview"
+        ? resumes.find(r => r.id === values.resumeId) ?? null
+        : null
+
+      const response = await generateInterviewQuestions({
+        category: values.category,
+        count,
+        difficulty: values.difficulty,
+        language: values.programmingLanguage || undefined,
+        topic: values.codingTopic || undefined,
+        behavioralTopic: values.behavioralTopic || undefined,
+        company: values.company || undefined,
+        experienceLevel: values.experienceLevel,
+        focus: values.interviewFocus,
+        communicationLanguage:
+          values.category === "hr" || values.category === "behavioral"
+            ? values.communicationLanguage
+            : undefined,
+        resumeContext: selectedResume ? buildResumeContext(selectedResume) : null,
+      })
+
+      sessionIdRef.current = generateId()
+      setQuestions(response.questions)
+
+      try {
+        localStorage.setItem(CONFIG_KEY, JSON.stringify(values))
+      } catch { /* quota */ }
+
+      if (response.warnings?.length) {
+        toast.warning("Partial generation", { description: response.warnings[0] })
+      } else {
+        toast.success(`${response.count} question${response.count === 1 ? "" : "s"} generated`, {
+          description: "Powered by Google Gemini with full answers, strategies, and tips.",
+        })
+      }
+      recordActivity("interview")
+    } catch (error: unknown) {
+      const message =
+        error instanceof InterviewApiError
+          ? error.message
+          : "Something went wrong while generating questions. Please try again."
+      toast.error("Generation failed", { description: message })
+    } finally {
+      setIsGenerating(false)
+    }
+  }, [resumes, recordActivity])
+
+  const handleSubmitPractice = useCallback(async (questionId: string, answer: string) => {
+    const question = questions.find(q => q.id === questionId)
+    if (!question || !sessionIdRef.current) return
+
+    setEvaluatingId(questionId)
+    const attempt: QuestionAttempt = {
+      questionId,
+      sessionId: sessionIdRef.current,
+      resumeId: config?.category === "resume-based" ? config.resumeId : undefined,
+      questionText: question.question,
+      category: question.category,
+      difficulty: question.difficulty,
+      importance: question.importance,
+      answer,
+      timeSpent: 0,
+      score: null,
+      evaluatedAt: null,
+    }
+    upsertAttempt(attempt)
+
+    try {
+      const [result] = await evaluateAnswers([{
+        questionId,
+        question: question.question,
+        category: question.category,
+        difficulty: question.difficulty,
+        importance: question.importance,
+        resumeGrounded: question.category === "resume-based",
+        answer,
+      }])
+      setEvaluations(prev => ({ ...prev, [questionId]: result }))
+      upsertAttempt({ ...attempt, score: result.score, evaluatedAt: new Date().toISOString() })
+    } catch (error: unknown) {
+      const message =
+        error instanceof InterviewApiError
+          ? error.message
+          : "Failed to evaluate your answer. Please try again."
+      toast.error("Evaluation failed", { description: message })
+    } finally {
+      setEvaluatingId(null)
+    }
+  }, [questions, config, upsertAttempt])
+
+  const handleMockComplete = useCallback(async (answers: { questionId: string; answer: string; timeSpent: number }[]) => {
+    const answered = answers.filter(a => a.answer.trim().length > 0)
+    if (answered.length === 0) {
+      setMockMode(false)
+      toast.info("No answers submitted", {
+        description: "You skipped every question, so there is nothing to assess yet.",
+      })
+      return
+    }
+
+    setMockMode(false)
+    setIsEvaluatingMock(true)
+    setMockEvalProgress({ done: 0, total: answered.length })
+    recordActivity("interview")
+
+    let evaluated = 0
+    let failed = 0
+
+    for (let i = 0; i < answered.length; i += MOCK_EVAL_CHUNK_SIZE) {
+      const batch = answered.slice(i, i + MOCK_EVAL_CHUNK_SIZE)
+      setMockEvalProgress({ done: i, total: answered.length })
+      const items = batch.flatMap(a => {
+        const question = questions.find(q => q.id === a.questionId)
+        if (!question) return []
+        return [{
+          questionId: a.questionId,
+          question: question.question,
+          category: question.category,
+          difficulty: question.difficulty,
+          importance: question.importance,
+          resumeGrounded: question.category === "resume-based",
+          answer: a.answer,
+        }]
+      })
+      if (items.length === 0) continue
+
+      try {
+        const results = await evaluateAnswers(items)
+        for (const result of results) {
+          const question = questions.find(q => q.id === result.questionId)
+          const answerMeta = batch.find(a => a.questionId === result.questionId)
+          if (!question || !answerMeta) continue
+          upsertAttempt({
+            questionId: result.questionId,
+            sessionId: sessionIdRef.current || "mock",
+            resumeId: config?.category === "resume-based" ? config.resumeId : undefined,
+            questionText: question.question,
+            category: question.category,
+            difficulty: question.difficulty,
+            importance: question.importance,
+            answer: answerMeta.answer,
+            timeSpent: answerMeta.timeSpent,
+            score: result.score,
+            evaluatedAt: new Date().toISOString(),
+          })
+          setEvaluations(prev => ({ ...prev, [result.questionId]: result }))
+          evaluated++
+        }
+      } catch {
+        failed += batch.length
+      }
+    }
+
+    setIsEvaluatingMock(false)
+    setMockEvalProgress(null)
+
+    if (evaluated > 0) {
+      if (failed > 0) {
+        toast.warning("Mock interview finished with issues", {
+          description: `${evaluated} answer${evaluated === 1 ? "" : "s"} evaluated. ${failed} could not be evaluated — you can retry them later.`,
+        })
+      } else {
+        toast.success("Mock interview assessed", {
+          description: `${evaluated} answer${evaluated === 1 ? "" : "s"} evaluated by AI.`,
+        })
+      }
+      setShowScore(true)
+    } else {
+      toast.error("Evaluation failed", {
+        description: "None of your answers could be evaluated. Please check your connection and try again.",
+      })
+    }
+  }, [questions, config, upsertAttempt, recordActivity])
+
+  const handleShowScore = useCallback(() => {
+    const evaluated = attempts.filter(a => typeof a.score === "number")
+    if (evaluated.length === 0) {
+      toast.info("Not assessed yet", {
+        description: "Practice at least one answer with AI evaluation, or complete a mock interview, to see your performance score.",
+      })
+      return
+    }
     setShowScore(true)
-    setMockInterviewMode(false)
-  }
+  }, [attempts])
 
-  const categoryScores = [
-    { category: "Technical Knowledge", score: 78, feedback: "Strong understanding of core concepts" },
-    { category: "Problem Solving", score: 82, feedback: "Good approach to breaking down problems" },
-    { category: "Communication", score: 75, feedback: "Clear explanations, could be more concise" },
-    { category: "Behavioral", score: 70, feedback: "Good examples, structure answers more tightly" },
-    { category: "Code Quality", score: 85, feedback: "Clean code with good practices" },
-  ]
+  const toggleBookmark = useCallback((id: string) => {
+    setBookmarks(prev => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id); else next.add(id)
+      return next
+    })
+  }, [])
+
+  const toggleComplete = useCallback((id: string) => {
+    setCompleted(prev => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id); else next.add(id)
+      return next
+    })
+  }, [])
+
+  const startNewSession = useCallback(() => {
+    setConfig(null)
+    setQuestions([])
+    setMockMode(false)
+    setShowScore(false)
+    setEvaluations({})
+  }, [])
+
+  const filteredQuestions = useMemo(() => {
+    let qs = questions
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase()
+      qs = qs.filter(qu => qu.question.toLowerCase().includes(q) || qu.answers.some(a => a.content.toLowerCase().includes(q)))
+    }
+    if (filterDifficulty !== "all") qs = qs.filter(qu => qu.difficulty === filterDifficulty)
+    if (filterImportance !== "all") qs = qs.filter(qu => qu.importance === filterImportance)
+    return qs
+  }, [questions, searchQuery, filterDifficulty, filterImportance])
+
+  const totalPages = Math.ceil(filteredQuestions.length / PAGE_SIZE)
+  const paginatedQuestions = filteredQuestions.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+  const bookmarkedCount = bookmarks.size
+  const completedCount = completed.size
+
+  const hasActiveQuestions = questions.length > 0 && !mockMode && !showScore && !isEvaluatingMock
+
+  const scoreData = useMemo(() => {
+    const evaluated = attempts.filter(a => typeof a.score === "number") as (QuestionAttempt & { score: number })[]
+    if (evaluated.length === 0) return null
+
+    const overallScore = Math.round(evaluated.reduce((sum, a) => sum + a.score, 0) / evaluated.length)
+
+    const byCategory = new Map<string, number[]>()
+    for (const a of evaluated) {
+      const list = byCategory.get(a.category) ?? []
+      list.push(a.score)
+      byCategory.set(a.category, list)
+    }
+    const categoryBreakdown = [...byCategory.entries()]
+      .map(([category, scores]) => ({
+        category: CATEGORY_LABELS[category] ?? category,
+        score: Math.round(scores.reduce((s, v) => s + v, 0) / scores.length),
+        feedback: "",
+      }))
+      .sort((a, b) => b.score - a.score)
+      .map(entry => ({ ...entry, feedback: bandFeedback(entry.score) }))
+
+    const weakest = categoryBreakdown[categoryBreakdown.length - 1]
+    const improvementTips: string[] = []
+    if (weakest && weakest.score < 80) {
+      improvementTips.push(
+        `Your weakest area was ${weakest.category} (${weakest.score}%). Re-read the model answers there and practice 3 more questions in that category.`
+      )
+    }
+    const conceptCounts = new Map<string, number>()
+    for (const a of evaluated) {
+      const ev = evaluations[a.questionId]
+      if (!ev) continue
+      for (const c of ev.missingConcepts) {
+        conceptCounts.set(c, (conceptCounts.get(c) ?? 0) + 1)
+      }
+    }
+    const topMissing = [...conceptCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => c)
+    if (topMissing.length) {
+      improvementTips.push(`Concepts repeatedly missing from your answers: ${topMissing.join(", ")}. Revise these first.`)
+    }
+    const avgWords =
+      evaluated.reduce((sum, a) => sum + a.answer.trim().split(/\s+/).filter(Boolean).length, 0) / evaluated.length
+    if (avgWords < 40) {
+      improvementTips.push("Your answers average under 40 words — expand them with concrete examples, metrics, and outcomes.")
+    }
+    improvementTips.push(
+      "Structure responses with STAR (Situation, Task, Action, Result) for behavioral and HR questions.",
+      "Run another mock interview under time pressure to build stamina and confidence."
+    )
+
+    return {
+      overallScore,
+      categoryBreakdown,
+      improvementTips: improvementTips.slice(0, 5),
+      evaluatedCount: evaluated.length,
+    }
+  }, [attempts, evaluations])
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.4 }}
-        className="space-y-8"
-      >
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <MessageSquare className="h-6 w-6 text-primary" />
-            <h1 className="text-3xl font-bold tracking-tight">Interview Prep</h1>
+    <div className="w-full max-w-[1600px] mx-auto overflow-x-hidden px-4 sm:px-5 md:px-6 lg:px-8 py-5 sm:py-8">
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-2">
+              <MessageSquare className="h-6 w-6 text-primary" />
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Interview Prep</h1>
+            </div>
+            <p className="text-sm text-muted-foreground mt-0.5">
+              Premium AI-powered interview preparation platform
+            </p>
           </div>
-          <p className="text-muted-foreground">
-            Practice interview questions tailored to your resume and target role.
-          </p>
-        </div>
-
-        {!showScore && !mockInterviewMode && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-          >
-            <Card className="border-0 shadow-lg bg-gradient-to-br from-card to-muted/20">
-              <CardHeader>
-                <CardTitle className="text-base flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-primary" />
-                  Configure Your Practice Session
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="space-y-3">
-                  <label className="text-sm font-medium">Category</label>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                    {categories.map((cat) => (
-                      <button
-                        key={cat.value}
-                        onClick={() => setSelectedCategory(cat.value)}
-                        className={cn(
-                          "flex items-center gap-2 rounded-lg border p-3 text-sm font-medium transition-all",
-                          selectedCategory === cat.value
-                            ? "border-primary bg-primary/10 text-primary shadow-sm"
-                            : "border-border hover:border-primary/30 hover:bg-muted/50"
-                        )}
-                      >
-                        {cat.icon}
-                        {cat.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Number of Questions</label>
-                    <Select value={questionCount} onValueChange={setQuestionCount}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="5">5 Questions</SelectItem>
-                        <SelectItem value="10">10 Questions</SelectItem>
-                        <SelectItem value="15">15 Questions</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Difficulty Level</label>
-                    <Select value={difficulty} onValueChange={setDifficulty}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="mixed">Mixed</SelectItem>
-                        <SelectItem value="easy">Easy</SelectItem>
-                        <SelectItem value="medium">Medium</SelectItem>
-                        <SelectItem value="hard">Hard</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-
-                <Button
-                  onClick={generateQuestions}
-                  disabled={isGenerating}
-                  className="w-full gap-2"
-                  size="lg"
-                >
-                  {isGenerating ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Generating Questions...
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="h-4 w-4" />
-                      Generate Questions
-                    </>
-                  )}
-                </Button>
-              </CardContent>
-            </Card>
-          </motion.div>
-        )}
-
-        {mockInterviewMode && !showScore && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            <div className="mb-4">
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  setMockInterviewMode(false)
-                  setQuestions([])
-                }}
-                className="gap-1.5 text-muted-foreground"
-              >
-                Back to Configuration
+          {hasActiveQuestions && (
+            <div className="flex items-center gap-2 flex-wrap">
+              <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => downloadPDF(questions, config?.category || "interview", config?.programmingLanguage, config?.company)}>
+                <Download className="h-3.5 w-3.5" /> PDF
+              </Button>
+              <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => downloadDOCX(questions, config?.category || "interview", config?.programmingLanguage, config?.company)}>
+                <FileText className="h-3.5 w-3.5" /> DOCX
+              </Button>
+              <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => copyToClipboard(questions)}>
+                <Copy className="h-3.5 w-3.5" /> Copy
+              </Button>
+              <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => printQuestions(questions, config?.category || "interview", config?.programmingLanguage, config?.company)}>
+                <Printer className="h-3.5 w-3.5" /> Print
+              </Button>
+              <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => {
+                const json = exportToJSON(questions, config?.category || "interview", config?.programmingLanguage, config?.company)
+                const blob = new Blob([json], { type: "application/json" })
+                const a = document.createElement("a")
+                a.href = URL.createObjectURL(blob)
+                a.download = "interview-questions.json"
+                a.click()
+              }}>
+                JSON
+              </Button>
+              <Button variant="ghost" size="sm" className="gap-1.5 text-xs" onClick={handleShowScore}>
+                <Sparkles className="h-3.5 w-3.5" /> Score
               </Button>
             </div>
-            <MockInterview questions={questions} onComplete={handleMockComplete} />
-          </motion.div>
-        )}
+          )}
+        </div>
 
-        {showScore && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-6"
-          >
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setShowScore(false)
-                setMockInterviewMode(false)
-              }}
-              className="gap-1.5 text-muted-foreground"
-            >
-              Back to Questions
-            </Button>
-            <InterviewScore
-              overallScore={77}
-              categoryBreakdown={categoryScores}
-              averageScore={70}
-              improvementTips={[
-                "Practice structuring behavioral answers with the STAR method more consistently.",
-                "Work on providing more specific metrics and quantifiable results in your responses.",
-                "Consider practicing time management - some answers could be more concise.",
-                "Review system design fundamentals for architecture-related questions.",
-              ]}
-            />
-          </motion.div>
-        )}
-
-        {questions.length > 0 && !mockInterviewMode && !showScore && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="space-y-4"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">
-                Generated Questions ({questions.length})
-              </h2>
-              <div className="flex items-center gap-2">
-                {bookmarks.size > 0 && (
-                  <Badge variant="info" className="gap-1">
-                    <BookmarkCheck className="h-3 w-3" />
-                    {bookmarks.size} Saved
-                  </Badge>
-                )}
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              {questions.map((question, index) => (
-                <QuestionCard
-                  key={question.id}
-                  question={question}
-                  index={index}
-                  onBookmark={toggleBookmark}
-                  bookmarked={bookmarks.has(question.id)}
-                />
-              ))}
-            </div>
-
-            {questions.length > 0 && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.5 }}
-              >
-                <Card className="border-0 shadow-md bg-gradient-to-br from-primary/5 to-muted/20">
-                  <CardContent className="flex items-center justify-between p-5">
-                    <div className="flex items-center gap-3">
-                      <BarChart3 className="h-5 w-5 text-primary" />
-                      <div>
-                        <p className="text-sm font-medium">Ready to see your performance?</p>
-                        <p className="text-xs text-muted-foreground">
-                          Review questions first, then check your score.
-                        </p>
-                      </div>
-                    </div>
-                    <Button onClick={() => setShowScore(true)} className="gap-2">
-                      <Target className="h-4 w-4" />
-                      View Score
-                    </Button>
-                  </CardContent>
-                </Card>
-              </motion.div>
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(360px,40%)_1fr] 2xl:grid-cols-[minmax(400px,38%)_1fr] gap-6 lg:gap-8">
+          <div className="space-y-4 w-full min-w-0">
+            {!hasActiveQuestions && !showScore && !mockMode && !isEvaluatingMock && (
+              <Card className="border-0 shadow-lg bg-gradient-to-br from-card to-muted/20">
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-primary" />
+                    Configure Session
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <InterviewForm
+                    onGenerate={handleGenerate}
+                    isGenerating={isGenerating}
+                    hasResume={!!currentResume || resumes.length > 0}
+                    initialValues={initialFormValues}
+                  />
+                </CardContent>
+              </Card>
             )}
-          </motion.div>
-        )}
 
-        {!currentResume && questions.length === 0 && !isGenerating && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-          >
-            <Card className="border-0 shadow-md border-dashed">
-              <CardContent className="flex flex-col items-center justify-center py-12 space-y-3">
-                <AlertTriangle className="h-10 w-10 text-muted-foreground/50" />
-                <p className="text-sm text-muted-foreground text-center max-w-md">
-                  Upload a resume first for personalized resume-based questions. You can still practice with general categories.
+            {hasActiveQuestions && (
+              <Card className="border-0 shadow-md">
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm flex items-center gap-2">
+                    <Filter className="h-4 w-4 text-primary" />
+                    Filters
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="relative">
+                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+                    <Input
+                      placeholder="Search questions..."
+                      value={searchQuery}
+                      onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1) }}
+                      className="pl-8 h-9 text-xs"
+                    />
+                    {searchQuery && (
+                      <button onClick={() => setSearchQuery("")} className="absolute right-2 top-1/2 -translate-y-1/2">
+                        <X className="h-3.5 w-3.5 text-muted-foreground" />
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="text-[10px] font-medium text-muted-foreground">Difficulty</label>
+                      <Select value={filterDifficulty} onValueChange={(v) => { setFilterDifficulty(v); setCurrentPage(1) }}>
+                        <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All</SelectItem>
+                          {DIFFICULTY_LEVELS.map(d => (
+                            <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-medium text-muted-foreground">Importance</label>
+                      <Select value={filterImportance} onValueChange={(v) => { setFilterImportance(v); setCurrentPage(1) }}>
+                        <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All</SelectItem>
+                          <SelectItem value="most-important">🔥 Most Important</SelectItem>
+                          <SelectItem value="frequently-asked">⭐⭐ Frequently Asked</SelectItem>
+                          <SelectItem value="high-probability">⭐ High Probability</SelectItem>
+                          <SelectItem value="intermediate">Intermediate</SelectItem>
+                          <SelectItem value="least-important">Least Important</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between pt-1">
+                    <Badge variant="secondary" className="text-[10px] gap-1">
+                      <FileText className="h-3 w-3" />
+                      {filteredQuestions.length} questions
+                    </Badge>
+                    <Badge variant="info" className="text-[10px] gap-1">
+                      <BookmarkCheck className="h-3 w-3" />
+                      {bookmarkedCount} saved
+                    </Badge>
+                  </div>
+                  <div className="flex gap-1 pt-1">
+                    <Button
+                      variant={viewMode === "list" ? "default" : "outline"}
+                      size="sm"
+                      className="h-7 w-7 p-0"
+                      onClick={() => setViewMode("list")}
+                    >
+                      <List className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button
+                      variant={viewMode === "grid" ? "default" : "outline"}
+                      size="sm"
+                      className="h-7 w-7 p-0"
+                      onClick={() => setViewMode("grid")}
+                    >
+                      <LayoutGrid className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="ml-auto h-7 text-xs gap-1"
+                      onClick={startNewSession}
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                      New Session
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {(hasActiveQuestions || showScore) && !isEvaluatingMock && (
+              <PerformancePanel
+                questions={questions}
+                bookmarkedCount={bookmarkedCount}
+                completedCount={completedCount}
+                attempts={attempts}
+              />
+            )}
+
+            {!hasActiveQuestions && !showScore && !mockMode && !isEvaluatingMock && (
+              <ResumeUploadSection />
+            )}
+          </div>
+
+          <div className="space-y-4 min-h-[520px] w-full min-w-0">
+            {isGenerating && (
+              <Card className="border-0 shadow-lg">
+                <CardContent className="flex flex-col items-center justify-center py-16">
+                  <motion.div
+                    animate={{ scale: [1, 1.1, 1] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                  >
+                    <Loader2 className="h-12 w-12 text-primary animate-spin mb-4" />
+                  </motion.div>
+                  <p className="text-sm font-medium">
+                    Generating {requestedCount > 0 ? `${requestedCount} ` : ""}questions with Gemini AI...
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Creating premium answers, strategies, and tips{requestedCount > 24 ? " — large sets can take a few minutes" : ""}
+                  </p>
+                  <div className="w-48 h-1.5 bg-muted rounded-full mt-4 overflow-hidden">
+                    <motion.div
+                      className="h-full bg-primary rounded-full"
+                      animate={{ x: ["-100%", "100%"] }}
+                      transition={{ duration: 1.5, repeat: Infinity }}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {mockMode && (
+              <div className="space-y-3">
+                <Button
+                  variant="ghost" size="sm" className="gap-1.5"
+                  onClick={() => { setMockMode(false); setQuestions([]) }}
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                  Back to Configuration
+                </Button>
+                <MockInterview questions={questions} onComplete={handleMockComplete} />
+              </div>
+            )}
+
+            {isEvaluatingMock && (
+              <Card className="border-0 shadow-lg">
+                <CardContent className="flex flex-col items-center justify-center py-16">
+                  <Loader2 className="h-12 w-12 text-primary animate-spin mb-4" />
+                  <p className="text-sm font-medium">Assessing your mock interview...</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {mockEvalProgress
+                      ? `Evaluating answer ${Math.min(mockEvalProgress.done + 1, mockEvalProgress.total)} of ${mockEvalProgress.total}`
+                      : "Preparing evaluation"}
+                  </p>
+                  {mockEvalProgress && (
+                    <div className="w-48 h-1.5 bg-muted rounded-full mt-4 overflow-hidden">
+                      <div
+                        className="h-full bg-primary rounded-full transition-all"
+                        style={{ width: `${Math.round((mockEvalProgress.done / mockEvalProgress.total) * 100)}%` }}
+                      />
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+
+            {showScore && scoreData && (
+              <div className="space-y-4">
+                <Button
+                  variant="ghost" size="sm" className="gap-1.5"
+                  onClick={() => setShowScore(false)}
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                  Back to Questions
+                </Button>
+                <InterviewScore
+                  overallScore={scoreData.overallScore}
+                  categoryBreakdown={scoreData.categoryBreakdown}
+                  averageScore={70}
+                  improvementTips={scoreData.improvementTips}
+                />
+                <p className="text-[10px] text-muted-foreground text-center">
+                  Computed from {scoreData.evaluatedCount} AI-evaluated answer{scoreData.evaluatedCount === 1 ? "" : "s"} · benchmark comparison vs. average candidate (70)
                 </p>
-              </CardContent>
-            </Card>
-          </motion.div>
-        )}
+              </div>
+            )}
+
+            {hasActiveQuestions && !mockMode && !showScore && (
+              <>
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-semibold flex items-center gap-2">
+                    Generated Questions
+                    <Badge variant="outline" className="text-[10px]">{filteredQuestions.length}</Badge>
+                  </h2>
+                </div>
+
+                <div className={cn(viewMode === "grid" ? "grid grid-cols-1 sm:grid-cols-2 gap-3" : "space-y-2")}>
+                  <AnimatePresence mode="popLayout">
+                    {paginatedQuestions.map((q, i) => (
+                      <EnhancedQuestionCard
+                        key={q.id}
+                        question={q}
+                        index={i}
+                        onBookmark={toggleBookmark}
+                        onComplete={toggleComplete}
+                        bookmarked={bookmarks.has(q.id)}
+                        completed={completed.has(q.id)}
+                        evaluation={evaluations[q.id] ?? null}
+                        isEvaluating={evaluatingId === q.id}
+                        onSubmitAnswer={handleSubmitPractice}
+                      />
+                    ))}
+                  </AnimatePresence>
+                </div>
+
+                {filteredQuestions.length === 0 && (
+                  <div className="text-center py-12 text-muted-foreground">
+                    <Search className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                    <p className="text-sm">No questions match your filters.</p>
+                    <Button variant="link" size="sm" onClick={() => { setSearchQuery(""); setFilterDifficulty("all"); setFilterImportance("all") }}>
+                      Clear all filters
+                    </Button>
+                  </div>
+                )}
+
+                {totalPages > 1 && (
+                  <div className="flex items-center justify-center gap-2 pt-3">
+                    <Button
+                      variant="outline" size="sm" className="h-8 w-8 p-0"
+                      disabled={currentPage <= 1}
+                      onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </Button>
+                    {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => {
+                      let pageNum: number
+                      if (totalPages <= 7) pageNum = i + 1
+                      else if (currentPage <= 4) pageNum = i + 1
+                      else if (currentPage >= totalPages - 3) pageNum = totalPages - 6 + i
+                      else pageNum = currentPage - 3 + i
+                      return (
+                        <Button
+                          key={pageNum}
+                          variant={currentPage === pageNum ? "default" : "outline"}
+                          size="sm"
+                          className="h-8 w-8 p-0 text-xs"
+                          onClick={() => setCurrentPage(pageNum)}
+                        >
+                          {pageNum}
+                        </Button>
+                      )
+                    })}
+                    <Button
+                      variant="outline" size="sm" className="h-8 w-8 p-0"
+                      disabled={currentPage >= totalPages}
+                      onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
+              </>
+            )}
+
+            {!isGenerating && !hasActiveQuestions && !showScore && !mockMode && !isEvaluatingMock && (
+              <Card className="border-0 shadow-md border-dashed">
+                <CardContent className="flex flex-col items-center justify-center py-16 text-center">
+                  <div className="text-6xl mb-4">🎯</div>
+                  <h3 className="text-lg font-semibold mb-2">Ready to Practice?</h3>
+                  <p className="text-sm text-muted-foreground max-w-md mb-6">
+                    Configure your interview session on the left and generate questions tailored
+                    to your needs. Choose from Technical, Coding, HR, Behavioral, Resume Based,
+                    or take a full Mock Interview.
+                  </p>
+                  <div className="grid grid-cols-3 gap-4 text-center text-xs text-muted-foreground">
+                    <div className="p-3 rounded-lg bg-muted/30">
+                      <div className="text-2xl mb-1">📚</div>
+                      <span className="font-medium">Unlimited Questions</span>
+                    </div>
+                    <div className="p-3 rounded-lg bg-muted/30">
+                      <div className="text-2xl mb-1">🤖</div>
+                      <span className="font-medium">AI-Powered Answers</span>
+                    </div>
+                    <div className="p-3 rounded-lg bg-muted/30">
+                      <div className="text-2xl mb-1">📊</div>
+                      <span className="font-medium">Performance Score</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </div>
       </motion.div>
     </div>
   )

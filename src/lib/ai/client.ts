@@ -13,7 +13,6 @@ import type {
 import { generateId } from "@/lib/utils"
 import {
   resumeAnalysisPrompt,
-  jobMatchPrompt,
   coverLetterPrompt,
   interviewQuestionsPrompt,
   skillGapPrompt,
@@ -185,55 +184,8 @@ function getMockResumeAnalysis(resume: ResumeData): ATSScore {
 }
 
 export async function analyzeResume(resume: ResumeData): Promise<ATSScore> {
-  if (isDemoMode()) {
-    return getMockResumeAnalysis(resume)
-  }
-
-  const prompt = resumeAnalysisPrompt(resume)
-  const response = await callAI(prompt, { temperature: 0.3, maxTokens: 4096 })
-  const parsed = parseJSON<{
-    overallScore: number
-    categories: ScoreCategory[]
-    strengths: string[]
-    weaknesses: string[]
-    grammarSuggestions: string[]
-    formattingSuggestions: string[]
-    achievementSuggestions: string[]
-    projectSuggestions: string[]
-    certificationSuggestions: string[]
-    internshipSuggestions: string[]
-    salaryEstimate: string
-    interviewReadinessScore: number
-    hiringProbability: number
-    resumeRanking: string
-    recruiterImpression: string
-    resumeQuality: number
-  }>(response)
-
-  return {
-    overall: parsed.overallScore,
-    categories: parsed.categories,
-    missingKeywords: [],
-    missingSkills: [],
-    suggestions: [...parsed.grammarSuggestions.slice(0, 2), ...parsed.formattingSuggestions.slice(0, 2)],
-    aiAnalysis: {
-      professionalSummary: "",
-      strengths: parsed.strengths,
-      weaknesses: parsed.weaknesses,
-      grammarSuggestions: parsed.grammarSuggestions,
-      formattingSuggestions: parsed.formattingSuggestions,
-      achievementSuggestions: parsed.achievementSuggestions,
-      projectSuggestions: parsed.projectSuggestions,
-      certificationSuggestions: parsed.certificationSuggestions,
-      internshipSuggestions: parsed.internshipSuggestions,
-      salaryEstimate: parsed.salaryEstimate,
-      interviewReadinessScore: parsed.interviewReadinessScore,
-      hiringProbability: parsed.hiringProbability,
-      resumeRanking: parsed.resumeRanking,
-      recruiterImpression: parsed.recruiterImpression,
-      resumeQuality: parsed.resumeQuality,
-    },
-  }
+  const { analyzeResume: runAnalysis } = await import("@/lib/ats")
+  return runAnalysis(resume)
 }
 
 // ─── Job Matching ───────────────────────────────────────────────────────────
@@ -286,13 +238,8 @@ export async function matchJobDescription(
   resume: ResumeData,
   jobDescription: string
 ): Promise<JobMatch> {
-  if (isDemoMode()) {
-    return getMockJobMatch(resume, jobDescription)
-  }
-
-  const prompt = jobMatchPrompt(resume, jobDescription)
-  const response = await callAI(prompt, { temperature: 0.3 })
-  return parseJSON<JobMatch>(response)
+  const { matchJobDescription: runMatch } = await import("@/lib/ats")
+  return runMatch(resume, jobDescription)
 }
 
 // ─── Cover Letter Generation ────────────────────────────────────────────────
@@ -362,7 +309,8 @@ export async function generateCoverLetter(
 
 function getMockInterviewQuestions(
   resume: ResumeData,
-  category: InterviewQuestion["category"]
+  category: InterviewQuestion["category"],
+  requestedCount: number = 8
 ): InterviewQuestion[] {
   const skills = resume.skills.flatMap((s) => s.skills.map((sk) => sk.name))
   const topSkill = skills[0] || "your field"
@@ -379,6 +327,10 @@ function getMockInterviewQuestions(
       { id: generateId(), category: "technical", question: "How do you ensure code quality in your team?", answer: "Discuss code reviews, automated testing, CI/CD pipelines, linting, and documentation.", difficulty: "easy", tips: ["Mention specific tools", "Discuss team processes"] },
       { id: generateId(), category: "technical", question: "What design patterns do you commonly use?", answer: "Discuss Singleton, Factory, Observer, Strategy patterns with real project examples.", difficulty: "medium", tips: ["Use real examples", "Discuss when NOT to use patterns"] },
       { id: generateId(), category: "technical", question: "How would you design a scalable system for millions of users?", answer: "Discuss load balancing, caching, microservices, database sharding, CDN, and monitoring.", difficulty: "hard", tips: ["Think about trade-offs", "Mention specific technologies"] },
+      { id: generateId(), category: "technical", question: "What is the CAP theorem and why is it important?", difficulty: "hard", answer: "CAP theorem states distributed systems can provide at most two of: Consistency, Availability, Partition Tolerance. Choose between CP and AP based on requirements.", tips: ["Explain with real system examples", "Discuss trade-offs"] },
+      { id: generateId(), category: "technical", question: "How does a CDN work and why is it important?", difficulty: "medium", answer: "CDNs cache static content at edge locations worldwide, reducing latency and server load. Critical for global applications.", tips: ["Mention specific CDN providers", "Discuss cache invalidation"] },
+      { id: generateId(), category: "technical", question: "Explain microservices vs monolith architecture.", difficulty: "medium", answer: "Microservices: independent scaling, tech diversity, team autonomy. Monolith: simpler deployment, easier debugging. Choose based on team size and complexity.", tips: ["Give real examples", "Discuss migration strategies"] },
+      { id: generateId(), category: "technical", question: "How do you handle distributed transactions?", difficulty: "hard", answer: "Use Saga pattern, two-phase commit, or eventual consistency with compensating transactions. Sagas preferred for microservices.", tips: ["Discuss real-world scenarios", "Mention trade-offs"] },
     ],
     hr: [
       { id: generateId(), category: "hr", question: "Tell me about yourself.", answer: "Provide a concise professional summary: current role, key experience, achievements, and what you are looking for next.", difficulty: "easy", tips: ["Keep it under 2 minutes", "Focus on professional experience", "End with career goals"] },
@@ -389,6 +341,8 @@ function getMockInterviewQuestions(
       { id: generateId(), category: "hr", question: "How do you handle stress and pressure?", answer: "Describe specific strategies: prioritization, taking breaks, breaking tasks into smaller chunks.", difficulty: "easy", tips: ["Give examples", "Mention work-life balance"] },
       { id: generateId(), category: "hr", question: "What motivates you at work?", answer: "Talk about challenging problems, impact on users, learning opportunities, and team collaboration.", difficulty: "easy", tips: ["Be authentic", "Connect to role"] },
       { id: generateId(), category: "hr", question: "Do you have any questions for us?", answer: "Ask about team structure, growth opportunities, tech stack decisions, and company culture.", difficulty: "easy", tips: ["Always have questions", "Show genuine curiosity"] },
+      { id: generateId(), category: "hr", question: "Why should we hire you?", difficulty: "medium", answer: "Highlight unique combination of skills, domain knowledge, cultural alignment. Give concrete achievements with metrics.", tips: ["Research the company", "Connect strengths to their needs"] },
+      { id: generateId(), category: "hr", question: "How do you handle constructive criticism?", difficulty: "easy", answer: "Show growth mindset: thank the person, reflect on feedback, create action plan, follow up with improvements.", tips: ["Give a specific example", "Show improvement"] },
     ],
     behavioral: [
       { id: generateId(), category: "behavioral", question: "Tell me about a time you led a team through a difficult project.", answer: "Use STAR method: describe the situation, your specific task, the actions you took, and the measurable result.", difficulty: "hard", tips: ["Use STAR method", "Quantify results", "Highlight leadership"] },
@@ -399,6 +353,8 @@ function getMockInterviewQuestions(
       { id: generateId(), category: "behavioral", question: "Tell me about a time you had to learn something quickly.", answer: "Describe the learning process, resources used, and how you applied the knowledge.", difficulty: "easy", tips: ["Show adaptability", "Mention resources"] },
       { id: generateId(), category: "behavioral", question: "Describe a time you received critical feedback.", answer: "Show openness to feedback, how you processed it, and the improvements you made.", difficulty: "medium", tips: ["Be humble", "Show growth"] },
       { id: generateId(), category: "behavioral", question: "Tell me about a decision you made that you later regretted.", answer: "Be honest, explain the context, what went wrong, and what you learned.", difficulty: "hard", tips: ["Be genuine", "Focus on lessons"] },
+      { id: generateId(), category: "behavioral", question: "Tell me about a time you had to adapt to major change.", difficulty: "medium", answer: "Describe the change, your initial reaction, steps taken to adapt, and positive outcome.", tips: ["Show flexibility", "Highlight learning"] },
+      { id: generateId(), category: "behavioral", question: "Give an example of when you showed initiative.", difficulty: "easy", answer: "Describe a situation where you identified an opportunity and took action without being asked.", tips: ["Be specific", "Show proactivity"] },
     ],
     coding: [
       { id: generateId(), category: "coding", question: "Given an array of integers, find two numbers that add up to a target sum.", answer: "Use a hash map to store seen numbers. For each number, check if (target - number) exists in the map. O(n) time, O(n) space.", difficulty: "medium", tips: ["Think about edge cases", "Discuss time complexity", "Start with brute force then optimize"] },
@@ -409,6 +365,8 @@ function getMockInterviewQuestions(
       { id: generateId(), category: "coding", question: "Write a function to flatten a nested array.", answer: "Use recursion: for each element, if it's an array, recurse; otherwise, push to result.", difficulty: "easy", tips: ["Handle edge cases", "Discuss iterative approach too"] },
       { id: generateId(), category: "coding", question: "Implement a thread-safe singleton pattern.", answer: "Use double-checked locking with volatile keyword, or static inner class pattern in Java.", difficulty: "medium", tips: ["Discuss thread safety", "Mention alternatives"] },
       { id: generateId(), category: "coding", question: "Find all anagram substrings in a string.", answer: "Use sliding window with frequency count. Compare frequency maps of pattern and current window.", difficulty: "medium", tips: ["Use frequency array", "Discuss optimization"] },
+      { id: generateId(), category: "coding", question: "Find the maximum subarray sum (Kadane's Algorithm).", difficulty: "easy", answer: "Track current sum and max sum. If current sum becomes negative, reset to 0. O(n) time, O(1) space.", tips: ["Start with brute force O(n\u00B2)", "Discuss variations"] },
+      { id: generateId(), category: "coding", question: "Implement a basic calculator that evaluates arithmetic expressions.", difficulty: "hard", answer: "Use stack-based approach: handle multiplication/division immediately, push addition/subtraction values. O(n) time.", tips: ["Handle operator precedence", "Consider parentheses"] },
     ],
     "resume-based": [
       { id: generateId(), category: "resume-based", question: `Tell me more about your experience at ${company}. What was your biggest achievement there?`, answer: `Discuss your role, key projects, measurable impact, and skills developed at ${company}.`, difficulty: "medium", tips: ["Use metrics", "Highlight impact", "Show growth"] },
@@ -422,22 +380,26 @@ function getMockInterviewQuestions(
     ],
   }
 
-  return questionsByCategory[category]
+  const baseQuestions = questionsByCategory[category] || []
+  if (baseQuestions.length >= requestedCount) return baseQuestions.slice(0, requestedCount)
+  return baseQuestions
 }
 
 export async function generateInterviewQuestions(
   resume: ResumeData,
   category: InterviewQuestion["category"],
-  jobDescription?: string
+  jobDescription?: string,
+  requestedCount: number = 10
 ): Promise<InterviewQuestion[]> {
   if (isDemoMode()) {
-    return getMockInterviewQuestions(resume, category)
+    return getMockInterviewQuestions(resume, category, requestedCount)
   }
 
   const prompt = interviewQuestionsPrompt(resume, category, jobDescription)
   const response = await callAI(prompt, { temperature: 0.7, maxTokens: 3000 })
   const parsed = parseJSON<InterviewQuestion[]>(response)
-  return parsed.map((q) => ({ ...q, id: generateId() }))
+  const questions = parsed.map((q) => ({ ...q, id: generateId() }))
+  return questions.slice(0, requestedCount)
 }
 
 // ─── Skill Gap Analysis ─────────────────────────────────────────────────────

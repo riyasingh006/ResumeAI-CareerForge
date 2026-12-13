@@ -1,36 +1,26 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import { useRouter, usePathname } from "next/navigation"
-import { useAppStore } from "@/store"
+import { useSession } from "@/lib/auth-client"
 
 const PUBLIC_ROUTES = ["/", "/login", "/register", "/forgot-password"]
 
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
-  const { isAuthenticated } = useAppStore()
-  const [hydrated, setHydrated] = useState(false)
+  const { data: session, isPending } = useSession()
+  const isAuthenticated = !!session?.user
 
   useEffect(() => {
-    const unsub = useAppStore.persist.onFinishHydration(() => {
-      setHydrated(true)
-    })
-    if (useAppStore.persist.hasHydrated()) {
-      setHydrated(true)
-    }
-    return unsub
-  }, [])
-
-  useEffect(() => {
-    if (!hydrated) return
+    if (isPending) return
 
     if (!isAuthenticated && !PUBLIC_ROUTES.includes(pathname)) {
       router.replace("/")
     }
-  }, [hydrated, isAuthenticated, pathname, router])
+  }, [isPending, isAuthenticated, pathname, router])
 
-  if (!hydrated) {
+  if (isPending) {
     return (
       <div className="flex h-screen items-center justify-center">
         <div className="flex flex-col items-center gap-4">

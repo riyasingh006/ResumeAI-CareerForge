@@ -97,6 +97,15 @@ const SUGGESTED_CATEGORIES: Record<string, string[]> = {
   ],
 }
 
+const CATEGORY_KEY_MAP: Record<string, string> = {
+  "Programming Languages": "programming",
+  "Frontend": "frontend",
+  "Backend": "backend",
+  "Cloud & DevOps": "cloud",
+  "Databases": "databases",
+  "AI / ML": "ai",
+}
+
 const LEVELS: { value: SkillItem["level"]; label: string }[] = [
   { value: "beginner", label: "Beginner" },
   { value: "intermediate", label: "Intermediate" },
@@ -194,9 +203,9 @@ export function SkillsForm({ skills, onChange }: SkillsFormProps) {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Skills</h2>
+          <h2 className="text-2xl font-bold tracking-tight">{"Skills"}</h2>
           <p className="text-muted-foreground mt-1">
-            Organize your skills by category and proficiency level.
+            {"Organize your skills by category and proficiency level."}
           </p>
         </div>
         <div className="flex gap-2">
@@ -206,11 +215,11 @@ export function SkillsForm({ skills, onChange }: SkillsFormProps) {
             onClick={() => setShowSuggestions(!showSuggestions)}
           >
             <Lightbulb className="h-4 w-4 mr-1" />
-            Suggestions
+            {"Suggestions"}
           </Button>
           <Button onClick={addCategory} size="sm">
             <Plus className="h-4 w-4 mr-1" />
-            Add Category
+            {"Add Category"}
           </Button>
         </div>
       </div>
@@ -225,7 +234,7 @@ export function SkillsForm({ skills, onChange }: SkillsFormProps) {
             <CardHeader className="pb-3">
               <CardTitle className="text-sm flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-primary" />
-                Suggested Skills by Category
+                {"Suggested Skills by Category"}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -233,7 +242,14 @@ export function SkillsForm({ skills, onChange }: SkillsFormProps) {
                 ([category, suggestedSkills]) => (
                   <div key={category}>
                     <p className="text-xs font-medium text-muted-foreground mb-1.5">
-                      {category}
+                      {CATEGORY_KEY_MAP[category] ? ({
+                        programming: "Programming Languages",
+                        frontend: "Frontend",
+                        backend: "Backend",
+                        cloud: "Cloud & DevOps",
+                        databases: "Databases",
+                        ai: "AI / ML",
+                      } as Record<string, string>)[CATEGORY_KEY_MAP[category]] || category : category}
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {suggestedSkills.map((skill) => {
@@ -295,13 +311,13 @@ export function SkillsForm({ skills, onChange }: SkillsFormProps) {
             <Card className="border-dashed">
               <CardContent className="flex flex-col items-center justify-center py-12 text-center">
                 <Code2 className="h-12 w-12 text-muted-foreground/50 mb-4" />
-                <h3 className="text-lg font-medium">No skills added yet</h3>
+                <h3 className="text-lg font-medium">{"No skills added yet"}</h3>
                 <p className="text-sm text-muted-foreground mt-1 mb-4">
-                  Add skill categories to organize your technical abilities.
+                  {"Add skill categories to organize your technical abilities."}
                 </p>
                 <Button onClick={addCategory} variant="outline" size="sm">
                   <Plus className="h-4 w-4 mr-1" />
-                  Add Your First Category
+                  {"Add Your First Category"}
                 </Button>
               </CardContent>
             </Card>
@@ -354,7 +370,7 @@ export function SkillsForm({ skills, onChange }: SkillsFormProps) {
                   ))}
                   {category.skills.length === 0 && (
                     <p className="text-sm text-muted-foreground">
-                      No skills in this category yet.
+                      {"No skills in this category yet."}
                     </p>
                   )}
                 </div>
@@ -363,9 +379,9 @@ export function SkillsForm({ skills, onChange }: SkillsFormProps) {
 
                 <div className="flex items-end gap-2">
                   <div className="flex-1 space-y-1">
-                    <Label className="text-xs">Add Skill</Label>
+                    <Label className="text-xs">{"Add Skill"}</Label>
                     <Input
-                      placeholder="Skill name"
+                      placeholder={"Skill name"}
                       value={newSkillName}
                       onChange={(e) => setNewSkillName(e.target.value)}
                       onKeyDown={(e) => {
@@ -377,7 +393,7 @@ export function SkillsForm({ skills, onChange }: SkillsFormProps) {
                     />
                   </div>
                   <div className="w-40 space-y-1">
-                    <Label className="text-xs">Level</Label>
+                    <Label className="text-xs">{"Level"}</Label>
                     <Select
                       value={newSkillLevel}
                       onValueChange={(v) =>

@@ -16,6 +16,67 @@ function getExtension(filename: string): string {
   return parts.length > 1 ? parts[parts.length - 1].toLowerCase() : ""
 }
 
+interface PdfTextItem {
+  str: string
+  x: number
+  y: number
+  w: number
+  fs: number
+}
+
+function buildPdfPageText(content: { items: unknown[] }): string {
+  const items: PdfTextItem[] = []
+  for (const raw of content.items) {
+    if (typeof raw !== "object" || raw === null) continue
+    const obj = raw as Record<string, unknown>
+    const str = typeof obj.str === "string" ? obj.str : ""
+    if (!str.trim()) continue
+    const t = Array.isArray(obj.transform) ? obj.transform : []
+    items.push({
+      str,
+      x: typeof t[4] === "number" ? t[4] : 0,
+      y: typeof t[5] === "number" ? t[5] : 0,
+      w: typeof obj.width === "number" ? obj.width : 0,
+      fs: typeof t[0] === "number" ? Math.abs(t[0]) || 12 : 12,
+    })
+  }
+  if (items.length === 0) return ""
+
+  const sorted = [...items].sort((a, b) => b.y - a.y)
+  const lines: PdfTextItem[][] = []
+  for (const it of sorted) {
+    let placed = false
+    for (const line of lines) {
+      if (Math.abs(it.y - line[0].y) <= Math.max(3, it.fs * 0.35)) {
+        line.push(it)
+        placed = true
+        break
+      }
+    }
+    if (!placed) lines.push([it])
+  }
+  for (const line of lines) line.sort((a, b) => a.x - b.x)
+
+  return lines
+    .map((line) => {
+      let text = ""
+      let prevX = 0
+      let prevW = 0
+      for (const it of line) {
+        if (text.length > 0) {
+          const gap = it.x - (prevX + prevW)
+          const threshold = Math.max(24, it.fs * 1.8)
+          text += gap > threshold ? "\t" : " "
+        }
+        text += it.str
+        prevX = it.x
+        prevW = it.w
+      }
+      return text
+    })
+    .join("\n")
+}
+
 async function extractTextFromFile(file: File): Promise<string> {
   const ext = getExtension(file.name)
 
@@ -25,20 +86,17 @@ async function extractTextFromFile(file: File): Promise<string> {
 
   if (ext === "pdf") {
     const arrayBuffer = await file.arrayBuffer()
-    const pdfjsLib = await import("pdfjs-dist")
-    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
+    const pdfjsLib = await import("pdfjs-dist/legacy/build/pdf.mjs")
+    const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer) }).promise
     const pages: string[] = []
 
     for (let i = 1; i <= pdf.numPages; i++) {
       const page = await pdf.getPage(i)
       const content = await page.getTextContent()
-      const pageText = content.items
-        .map((item) => ("str" in item ? item.str : ""))
-        .join(" ")
-      pages.push(pageText)
+      pages.push(buildPdfPageText(content))
     }
 
-    return pages.join("\n\n")
+    return pages.filter((p) => p.length > 0).join("\n\n")
   }
 
   if (ext === "doc" || ext === "docx") {
@@ -126,7 +184,8 @@ export async function POST(request: NextRequest) {
     )
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Internal server error"
-    console.error("[/api/upload] Error:", message)
+    const stack = error instanceof Error ? error.stack : ""
+    console.error("[/api/upload] Error:", message, "\n", stack)
     return NextResponse.json(
       { error: "Failed to process the uploaded file. Please try again." },
       { status: 500 }

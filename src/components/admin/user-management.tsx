@@ -144,13 +144,13 @@ export default function UserManagement() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <CardTitle className="flex items-center gap-2 text-lg">
             <UserCog className="h-5 w-5 text-violet-500" />
-            User Management
+            {"User Management"}
           </CardTitle>
           <div className="flex items-center gap-2">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Search users..."
+                placeholder={"Search users..."}
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value)
@@ -170,10 +170,10 @@ export default function UserManagement() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Roles</SelectItem>
-                <SelectItem value="admin">Admin</SelectItem>
-                <SelectItem value="recruiter">Recruiter</SelectItem>
-                <SelectItem value="user">User</SelectItem>
+                <SelectItem value="all">{"All Roles"}</SelectItem>
+                <SelectItem value="admin">{"Admin"}</SelectItem>
+                <SelectItem value="recruiter">{"Recruiter"}</SelectItem>
+                <SelectItem value="user">{"User"}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -185,22 +185,22 @@ export default function UserManagement() {
             <thead>
               <tr className="border-b bg-muted/50">
                 <th className="px-4 py-3 text-left font-medium text-muted-foreground">
-                  User
+                  {"User"}
                 </th>
                 <th className="hidden px-4 py-3 text-left font-medium text-muted-foreground md:table-cell">
-                  Role
+                  {"Role"}
                 </th>
                 <th className="hidden px-4 py-3 text-left font-medium text-muted-foreground sm:table-cell">
-                  Resumes
+                  {"Resumes"}
                 </th>
                 <th className="hidden px-4 py-3 text-left font-medium text-muted-foreground lg:table-cell">
-                  Joined
+                  {"Joined"}
                 </th>
                 <th className="hidden px-4 py-3 text-left font-medium text-muted-foreground md:table-cell">
-                  Status
+                  {"Status"}
                 </th>
                 <th className="px-4 py-3 text-right font-medium text-muted-foreground">
-                  Actions
+                  {"Actions"}
                 </th>
               </tr>
             </thead>
@@ -238,11 +238,7 @@ export default function UserManagement() {
                     {user.resumes}
                   </td>
                   <td className="hidden px-4 py-3 text-muted-foreground lg:table-cell">
-                    {new Date(user.joined).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                    })}
+                    {new Date(user.joined).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
                   </td>
                   <td className="hidden px-4 py-3 md:table-cell">
                     <Badge
@@ -267,7 +263,7 @@ export default function UserManagement() {
                           }
                         >
                           <Shield className="mr-2 h-4 w-4" />
-                          Change Role
+                          {"Change Role"}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => toggleBan(user.id)}
@@ -286,7 +282,7 @@ export default function UserManagement() {
                           onClick={() => deleteUser(user.id)}
                         >
                           <Trash2 className="mr-2 h-4 w-4" />
-                          Delete User
+                          {"Delete User"}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -300,9 +296,7 @@ export default function UserManagement() {
         {totalPages > 1 && (
           <div className="flex items-center justify-between border-t px-4 py-3">
             <p className="text-xs text-muted-foreground">
-              Showing {(page - 1) * ITEMS_PER_PAGE + 1} to{" "}
-              {Math.min(page * ITEMS_PER_PAGE, filteredUsers.length)} of{" "}
-              {filteredUsers.length} users
+              {`Showing ${(page - 1) * ITEMS_PER_PAGE + 1} to ${Math.min(page * ITEMS_PER_PAGE, filteredUsers.length)} of ${filteredUsers.length} users`}
             </p>
             <div className="flex items-center gap-1">
               <Button
@@ -345,9 +339,9 @@ export default function UserManagement() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Change User Role</DialogTitle>
+            <DialogTitle>{"Change User Role"}</DialogTitle>
             <DialogDescription>
-              Update the role for {editDialog.user?.name}
+              {`Update the role for ${editDialog.user?.name}`}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 py-2">
@@ -372,7 +366,7 @@ export default function UserManagement() {
               variant="outline"
               onClick={() => setEditDialog({ open: false, user: null })}
             >
-              Cancel
+              {"Cancel"}
             </Button>
           </DialogFooter>
         </DialogContent>

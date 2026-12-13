@@ -14,6 +14,12 @@ export interface ResumeData {
   publications: string[]
   createdAt: string
   updatedAt: string
+  objective?: string
+  internships?: Experience[]
+  volunteer?: string[]
+  leadership?: string[]
+  awards?: string[]
+  inferredSkills?: string[]
 }
 
 export interface PersonalInfo {
@@ -83,6 +89,52 @@ export interface ATSScore {
   missingSkills: string[]
   suggestions: string[]
   aiAnalysis: AIAnalysis
+  scoreLabel?: string
+  scoreBand?: string
+  scoreExplanation?: string
+  parseRate?: number
+  breakdown?: ScoreBreakdown
+  topStrengths?: string[]
+  criticalIssues?: string[]
+  parsingIssues?: string[]
+  improvementActions?: string[]
+  essentialsChecks?: EssentialCheck[]
+  sectionFindings?: ResumeSectionFindings
+  impact?: ImpactReport
+  keywordIntelligence?: KeywordMatchInfo[]
+  geminiEvidence?: GeminiEvidence
+  compatibility?: CompatibilityScore
+}
+
+export interface CompatibilityPenalty {
+  key: string
+  label: string
+  points: number
+  detail: string
+}
+
+export interface CompatibilityDimension {
+  key: string
+  label: string
+  score: number
+  status: "evaluated" | "not-applicable"
+  weight: number
+  weightBasis: string
+  explanation: string
+}
+
+export interface CompatibilityScore {
+  overallScore: number
+  engine: string
+  breakdown: CompatibilityDimension[]
+  matchedKeywords: string[]
+  missingKeywords: string[]
+  matchedSkills: string[]
+  missingSkills: string[]
+  keywordCoverage?: number
+  penalties: CompatibilityPenalty[]
+  warnings: string[]
+  recommendations: string[]
 }
 
 export interface ScoreCategory {
@@ -119,12 +171,103 @@ export interface JobMatch {
   improvementPlan: string[]
   atsCompatibility: number
   interviewProbability: number
+  jobTitle?: string
+  jobTitleMatch?: number
+  hardSkillMatch?: number
+  softSkillMatch?: number
+  keywordMatch?: number
+  experienceMatch?: number
+  responsibilityMatch?: number
+  educationMatch?: number
+  certificationMatch?: number
+  criticalRequirementMatch?: number
+  requiredSkillMatch?: number
+  preferredSkillMatch?: number
+  overallMatch?: number
+  matchedSkills?: string[]
+  missingRequirements?: string[]
+  partialMatches?: { skill: string; evidence?: string }[]
+  matchedResponsibilities?: string[]
+  missingResponsibilities?: string[]
+  seniorityFit?: number
 }
 
 export interface KeywordDensity {
   keyword: string
   count: number
   importance: "high" | "medium" | "low"
+}
+
+export interface ScoreBreakdown {
+  parseability: number
+  atsEssentials: number
+  sectionCompleteness: number
+  keywordMatch: number
+  jobAlignment: number
+  experienceRelevance: number
+  impact: number
+  contentQuality: number
+  recruiterReadiness: number
+  seniorityFit: number
+  finalScore: number
+}
+
+export interface EssentialCheck {
+  id: string
+  label: string
+  status: "pass" | "warning" | "fail"
+  severity: "low" | "medium" | "high"
+  explanation: string
+  recommendation: string
+}
+
+export interface GeminiEvidence {
+  skill_match: string[]
+  semantic_matches: { keyword: string; evidence: string }[]
+  missing_requirements: string[]
+  content_issues: string[]
+  generatedBy: string
+}
+
+export interface KeywordMatchInfo {
+  keyword: string
+  matchType: "exact" | "semantic" | "missing"
+  importance: "high" | "medium" | "low"
+  evidence?: string
+  source: "job" | "industry"
+}
+
+export interface ResumeSectionFindings {
+  present: string[]
+  missing: string[]
+  duplicates: string[]
+  poorlyNamed: string[]
+  incomplete: string[]
+  orderingIssues: string[]
+}
+
+export interface ImpactReport {
+  impactScore: number
+  metricCount: number
+  metricTypes: string[]
+  achievements: string[]
+  highlights: string[]
+}
+
+export interface ParsabilityReport {
+  parseRate: number
+  textExtractable: boolean
+  imageOnly: boolean
+  contactReadable: boolean
+  headingsRecognizable: boolean
+  datesRecognizable: boolean
+  experienceDetected: boolean
+  educationDetected: boolean
+  skillsDetected: boolean
+  urlsReadable: boolean
+  readingOrderLogical: boolean
+  issues: string[]
+  checklist: { label: string; passed: boolean }[]
 }
 
 export interface CoverLetter {
@@ -252,7 +395,10 @@ export interface UserSettings {
   theme: "light" | "dark" | "system"
   language: string
   emailNotifications: boolean
+  atsScoreAlerts: boolean
+  weeklyDigest: boolean
   profileVisibility: "public" | "private"
+  resumeSharing: boolean
   apiKeys: {
     openai?: string
     gemini?: string
@@ -267,4 +413,61 @@ export interface RecruiterFilters {
   location: string
   education: string
   resumeRating: string
+}
+
+export type RecommendationPriority = "high" | "medium" | "low"
+export type RecommendationStatus = "pending" | "completed" | "dismissed"
+
+export interface Recommendation {
+  id: string
+  title: string
+  description: string
+  priority: RecommendationPriority
+  category: "keywords" | "skills" | "formatting" | "content" | "certifications" | "experience" | "education" | "projects" | "profile" | "general"
+  actionLabel: string
+  actionPath: string
+  icon: string
+  estimatedATSGain: number
+  status: RecommendationStatus
+  createdAt: string
+}
+
+export type SectionType = "summary" | "experience" | "education" | "skills" | "projects" | "certifications" | "achievements" | "languages" | "publications" | "custom"
+
+export interface ResumeSettings {
+  templateId: string
+  fontFamily: string
+  fontSize: number
+  lineHeight: number
+  letterSpacing: number
+  headingWeight: number
+  bodyWeight: number
+  sectionSpacing: number
+  paragraphSpacing: number
+  primaryColor: string
+  headerStyle: string
+  sectionStyle: string
+  skillStyle: string
+  experienceLayout: string
+  educationLayout: string
+  projectLayout: string
+  certificationLayout: string
+  layout: string
+  photoURL: string
+  photoStyle: string
+}
+
+export interface CustomSectionData {
+  id: string
+  title: string
+  items: string[]
+  order: number
+  visible: boolean
+}
+
+export interface SectionOrderItem {
+  id: string
+  type: SectionType | string
+  title: string
+  visible: boolean
 }

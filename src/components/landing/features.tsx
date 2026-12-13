@@ -10,64 +10,24 @@ import {
   PenTool,
   MessageSquare,
   TrendingUp,
-  ArrowRight,
 } from "lucide-react"
 
-const features = [
-  {
-    icon: Brain,
-    title: "AI Resume Analysis",
-    description:
-      "Deep AI-powered analysis of your resume content, structure, and impact. Get actionable insights to improve every section.",
-    gradient: "from-violet-500 to-purple-600",
-    bgGlow: "group-hover:bg-violet-500/10 dark:group-hover:bg-violet-500/20",
-    href: "/upload",
-  },
-  {
-    icon: Target,
-    title: "ATS Score Engine",
-    description:
-      "Ensure your resume passes Applicant Tracking Systems. We scan for formatting, keywords, and structural compliance.",
-    gradient: "from-blue-500 to-cyan-600",
-    bgGlow: "group-hover:bg-blue-500/10 dark:group-hover:bg-blue-500/20",
-    href: "/analysis",
-  },
-  {
-    icon: Briefcase,
-    title: "Smart Job Matching",
-    description:
-      "Compare your resume against target job descriptions. See your match percentage and identify missing keywords.",
-    gradient: "from-emerald-500 to-teal-600",
-    bgGlow: "group-hover:bg-emerald-500/10 dark:group-hover:bg-emerald-500/20",
-    href: "/upload",
-  },
-  {
-    icon: PenTool,
-    title: "Cover Letter Generator",
-    description:
-      "Generate tailored, professional cover letters for any role. AI-crafted to complement your resume and highlight your strengths.",
-    gradient: "from-purple-500 to-violet-600",
-    bgGlow: "group-hover:bg-purple-500/10 dark:group-hover:bg-purple-500/20",
-    href: "/cover-letter",
-  },
-  {
-    icon: MessageSquare,
-    title: "Interview Prep",
-    description:
-      "Practice with AI-generated interview questions based on your resume and target role. Get feedback on your responses.",
-    gradient: "from-red-500 to-rose-600",
-    bgGlow: "group-hover:bg-red-500/10 dark:group-hover:bg-red-500/20",
-    href: "/interview",
-  },
-  {
-    icon: TrendingUp,
-    title: "Skill Gap Analysis",
-    description:
-      "Identify missing skills for your target roles. Get personalized learning roadmaps, courses, and project suggestions.",
-    gradient: "from-orange-500 to-amber-600",
-    bgGlow: "group-hover:bg-orange-500/10 dark:group-hover:bg-orange-500/20",
-    href: "/skill-gap",
-  },
+const featureData: Record<string, { title: string; desc: string }> = {
+  ats: { title: "AI Resume Analysis", desc: "Deep AI-powered analysis of your resume content, structure, and impact. Get actionable insights to improve every section." },
+  builder: { title: "ATS Score Engine", desc: "Ensure your resume passes Applicant Tracking Systems. We scan for formatting, keywords, and structural compliance." },
+  cover: { title: "Smart Job Matching", desc: "Compare your resume against target job descriptions. See your match percentage and identify missing keywords." },
+  interview: { title: "Cover Letter Generator", desc: "Generate tailored, professional cover letters for any role. AI-crafted to complement your resume and highlight your strengths." },
+  analytics: { title: "Interview Prep", desc: "Practice with AI-generated interview questions based on your resume and target role. Get feedback on your responses." },
+  skillgap: { title: "Skill Gap Analysis", desc: "Identify missing skills for your target roles. Get personalized learning roadmaps, courses, and project suggestions." },
+}
+
+const featureConfigs = [
+  { icon: Brain, key: "ats", gradient: "from-violet-500 to-purple-600", bgGlow: "group-hover:bg-violet-500/10 dark:group-hover:bg-violet-500/20", href: "/upload" },
+  { icon: Target, key: "builder", gradient: "from-blue-500 to-cyan-600", bgGlow: "group-hover:bg-blue-500/10 dark:group-hover:bg-blue-500/20", href: "/analysis" },
+  { icon: Briefcase, key: "cover", gradient: "from-emerald-500 to-teal-600", bgGlow: "group-hover:bg-emerald-500/10 dark:group-hover:bg-emerald-500/20", href: "/upload" },
+  { icon: PenTool, key: "interview", gradient: "from-purple-500 to-violet-600", bgGlow: "group-hover:bg-purple-500/10 dark:group-hover:bg-purple-500/20", href: "/cover-letter" },
+  { icon: MessageSquare, key: "analytics", gradient: "from-red-500 to-rose-600", bgGlow: "group-hover:bg-red-500/10 dark:group-hover:bg-red-500/20", href: "/interview" },
+  { icon: TrendingUp, key: "skillgap", gradient: "from-orange-500 to-amber-600", bgGlow: "group-hover:bg-orange-500/10 dark:group-hover:bg-orange-500/20", href: "/skill-gap" },
 ]
 
 const containerVariants = {
@@ -101,20 +61,21 @@ export default function Features() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="mx-auto max-w-2xl text-center"
+          className="mx-auto max-w-[1200px] text-center"
         >
           <span className="inline-block rounded-full border border-violet-200/80 bg-violet-50 px-4 py-1.5 text-sm font-medium text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300">
             Features
           </span>
-          <h2 className="mt-5 text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl lg:text-5xl">
+          <h2 className="mt-5 text-center text-[56px] font-bold leading-[1.1] tracking-tight text-gray-900 dark:text-white">
             Everything you need to{" "}
-            <span className="bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent dark:from-violet-400 dark:to-indigo-400">
+            <span className="bg-gradient-to-r from-violet-600 via-purple-600 to-blue-600 bg-clip-text text-transparent dark:from-violet-400 dark:via-purple-400 dark:to-blue-400">
               land your dream job
             </span>
           </h2>
-          <p className="mt-5 text-lg leading-relaxed text-gray-600 dark:text-gray-400">
-            Our AI-powered platform provides comprehensive tools to optimize
-            your resume, beat ATS systems, and prepare for interviews.
+          <p className="mx-auto mt-5 max-w-[700px] text-center text-[20px] font-normal leading-[1.6] text-gray-500 dark:text-gray-400">
+            Our AI-powered platform provides comprehensive tools to optimize your
+            <br className="hidden sm:block" />
+            resume, beat ATS systems, and prepare for interviews.
           </p>
         </motion.div>
 
@@ -125,8 +86,8 @@ export default function Features() {
           animate={isInView ? "visible" : "hidden"}
           className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
         >
-          {features.map((feature) => (
-            <Link key={feature.title} href={feature.href}>
+          {featureConfigs.map((feature) => (
+            <Link key={feature.key} href={feature.href}>
               <motion.div
                 variants={cardVariants}
                 className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white p-7 transition-all duration-300 hover:border-transparent hover:shadow-2xl hover:shadow-gray-200/50 dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-transparent dark:hover:shadow-2xl dark:hover:shadow-violet-500/5"
@@ -145,15 +106,14 @@ export default function Features() {
                 </div>
 
                 <h3 className="mb-2 text-base font-bold text-gray-900 dark:text-white">
-                  {feature.title}
+                  {featureData[feature.key].title}
                 </h3>
                 <p className="mb-5 flex-1 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
-                  {feature.description}
+                  {featureData[feature.key].desc}
                 </p>
 
                 <span className="inline-flex items-center gap-1 text-sm font-medium text-violet-600 transition-colors group-hover:text-violet-700 dark:text-violet-400 dark:group-hover:text-violet-300">
-                  Learn more
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                  {"Learn more →"}
                 </span>
 
                 <div
